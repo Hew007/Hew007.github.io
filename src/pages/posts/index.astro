@@ -1,0 +1,140 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, getSlug } from '@/utils/content';
+
+const posts = await getPublishedPosts();
+
+const allTags = Array.from(
+  new Set(posts.flatMap((p) => [p.data.category, ...p.data.tags]))
+).filter(Boolean);
+
+const postsByYear = posts.reduce<Record<string, typeof posts>>((acc, post) => {
+  const year = String(post.data.pubDate.getFullYear());
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(post);
+  return acc;
+}, {});
+
+const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
+---
+
+<BaseLayout title="文章" description="技术思考、工程复盘与前端专题文章归档。">
+  <div class="space-y-10">
+    <header class="space-y-3 border-b border-[var(--border)] pb-6">
+      <div class="flex items-baseline justify-between gap-4">
+        <h1 class="font-serif-editorial text-2xl font-semibold text-[var(--fg)]">文章</h1>
+        <span class="text-xs font-mono-code tabular-nums text-[var(--muted)]">
+          共 {posts.length} 篇
+        </span>
+      </div>
+      <p class="text-sm text-[var(--muted)]">
+        成体系的技术沉淀、原理剖析与工程实践记录。
+      </p>
+
+      {
+        allTags.length > 0 && (
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 text-xs" id="post-tag-filter">
+            <button
+              type="button"
+              data-filter-tag="all"
+              class="filter-tag-btn cursor-pointer text-[var(--accent)] font-medium transition-colors"
+            >
+              全部
+            </button>
+            {allTags.map((tag) => (
+              <button
+                type="button"
+                data-filter-tag={tag}
+                class="filter-tag-btn cursor-pointer text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="space-y-10" id="posts-year-groups">
+      {
+        years.map((year) => (
+          <section class="year-group space-y-3">
+            <h2 class="text-xs font-mono-code tabular-nums tracking-wider text-[var(--muted)]">
+              {year}
+            </h2>
+            <ul class="sibling-dim-list divide-y divide-[var(--border)]">
+              {postsByYear[year].map((post) => {
+                const slug = getSlug(post.id);
+                const tokens = [post.data.category, ...post.data.tags].join(',');
+                return (
+                  <li class="sibling-dim-item post-row py-3.5" data-tags={tokens}>
+                    <a
+                      href={`/posts/${slug}`}
+                      class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 no-underline"
+                    >
+                      <div class="flex items-baseline gap-2.5 min-w-0">
+                        <span class="item-title text-[15px] font-medium text-[var(--fg)] transition-colors truncate">
+                          {post.data.title}
+                        </span>
+                        {post.data.hasDemo && (
+                          <span class="text-xs px-1.5 py-0.5 rounded shrink-0 bg-[var(--accent-soft)] text-[var(--accent)]">
+                            含交互演示
+                          </span>
+                        )}
+                      </div>
+                      <div class="flex items-center gap-3 text-xs shrink-0 font-mono-code tabular-nums text-[var(--muted)]">
+                        <span>{post.data.category}</span>
+                        <span>{formatDate(post.data.pubDate)}</span>
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const setupPostFilter = () => {
+        const container = document.getElementById('post-tag-filter');
+        if (!container || container.dataset.bound === '1') return;
+        container.dataset.bound = '1';
+
+        const buttons = Array.from(container.querySelectorAll('.filter-tag-btn'));
+        const rows = Array.from(document.querySelectorAll('.post-row'));
+        const groups = Array.from(document.querySelectorAll('.year-group'));
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const selected = btn.getAttribute('data-filter-tag') || 'all';
+            buttons.forEach((b) => {
+              const active = b === btn;
+              b.style.color = active ? 'var(--accent)' : '';
+              b.style.fontWeight = active ? '500' : '';
+            });
+
+            rows.forEach((row) => {
+              const tags = (row.getAttribute('data-tags') || '').split(',');
+              const visible = selected === 'all' || tags.includes(selected);
+              row.style.display = visible ? '' : 'none';
+            });
+
+            groups.forEach((group) => {
+              const hasVisible = Array.from(group.querySelectorAll('.post-row')).some(
+                (r) => r.style.display !== 'none'
+              );
+              group.style.display = hasVisible ? '' : 'none';
+            });
+          });
+        });
+      };
+
+      setupPostFilter();
+      document.addEventListener('astro:page-load', setupPostFilter);
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,9 @@
+---
+import { SITE } from '@/config/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="w-full max-w-[700px] mx-auto px-5 sm:px-0 mt-24 pb-12 pt-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted)]">
+  <span>© {year} {SITE.brand} · {SITE.brandEn}</span>
+  <span class="font-serif-editorial italic">{SITE.motto}</span>
+</footer>

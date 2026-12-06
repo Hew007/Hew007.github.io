@@ -1,0 +1,21 @@
+export const SITE = {
+  title: '舍利子的博客',
+  brand: '舍利子',
+  brandEn: 'ruofeng.',
+  motto: '人生何不是修行',
+  author: '舍利子 (Hew.iShare)',
+  description: '一名 Web 开发者的个人数字花园（AI + 大前端研发）：沉淀技术思考、记录学习笔记与 AI 工具探索，也记下生活里有意思的事。',
+  url: 'https://hew007.github.io',
+  github: 'https://github.com/hew007',
+  x: 'https://x.com/ruofeng_x',
+  xHandle: '@ruofeng_x',
+  email: '',
+  giscus: {
+    repo: 'Hew007/Hew007.github.io',
+    repoId: 'R_kgDOJTDonw',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOJTDon84DMx8t',
+    mapping: 'pathname',
+    lang: 'zh-CN',
+  },
+} as const;

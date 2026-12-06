@@ -1,0 +1,124 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import Giscus from '@/components/Giscus';
+import { formatDate, getPublishedPosts, getReadingTime, getSlug } from '@/utils/content';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, idx) => ({
+    params: { slug: getSlug(post.id) },
+    props: {
+      post,
+      prevPost: idx < posts.length - 1 ? posts[idx + 1] : null,
+      nextPost: idx > 0 ? posts[idx - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readingTime = getReadingTime(post.body);
+const slug = getSlug(post.id);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogImage={`/og/posts/${slug}.png`}
+  article={true}
+>
+  <article class="relative">
+    <TableOfContents headings={headings} />
+
+    <div class="mb-8">
+      <a
+        href="/posts"
+        class="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+      >
+        <span aria-hidden="true">←</span> 返回文章列表
+      </a>
+    </div>
+
+    <header class="space-y-4 pb-8 border-b border-[var(--border)]">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono-code tabular-nums text-[var(--muted)]">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        {
+          post.data.updatedDate && (
+            <>
+              <span>·</span>
+              <span>更新于 {formatDate(post.data.updatedDate)}</span>
+            </>
+          )
+        }
+        <span>·</span>
+        <span>约 {readingTime} 分钟阅读</span>
+        <span>·</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
+          {post.data.category}
+        </span>
+      </div>
+
+      <h1 class="font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-snug text-[var(--fg)]">
+        {post.data.title}
+      </h1>
+
+      <p class="text-[15px] leading-relaxed text-[var(--muted)]">
+        {post.data.description}
+      </p>
+
+      {
+        post.data.tags.length > 0 && (
+          <div class="flex flex-wrap gap-2 pt-1 text-xs text-[var(--muted)]">
+            {post.data.tags.map((tag) => (
+              <span class="font-mono-code">#{tag}</span>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="prose-editorial py-8">
+      <Content />
+    </div>
+
+    {
+      (prevPost || nextPost) && (
+        <nav
+          aria-label="上下篇文章"
+          class="mt-10 pt-6 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs"
+        >
+          <div>
+            {prevPost && (
+              <a
+                href={`/posts/${getSlug(prevPost.id)}`}
+                class="group block space-y-1 no-underline"
+              >
+                <span class="text-[var(--muted)]">← 上一篇</span>
+                <div class="text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors truncate">
+                  {prevPost.data.title}
+                </div>
+              </a>
+            )}
+          </div>
+          <div class="sm:text-right">
+            {nextPost && (
+              <a
+                href={`/posts/${getSlug(nextPost.id)}`}
+                class="group block space-y-1 no-underline"
+              >
+                <span class="text-[var(--muted)]">下一篇 →</span>
+                <div class="text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors truncate">
+                  {nextPost.data.title}
+                </div>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+
+    <Giscus client:visible />
+  </article>
+</BaseLayout>

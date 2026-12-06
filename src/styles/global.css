@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #FAF9F6;
+  --surface: #F3F1EC;
+  --fg: #1C1B18;
+  --muted: #6F6C65;
+  --border: #E8E5DE;
+  --code-bg: #F3F1EC;
+  --accent: #B8503A;
+  --accent-soft: rgba(184, 80, 58, 0.10);
+  --shadow: 0 12px 36px -12px rgba(28, 27, 24, 0.08);
+}
+
+html.dark {
+  --bg: #111110;
+  --surface: #1A1917;
+  --fg: #E9E7E2;
+  --muted: #8E8B84;
+  --border: #252421;
+  --code-bg: #171614;
+  --accent: #D6715B;
+  --accent-soft: rgba(214, 113, 91, 0.14);
+  --shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.font-serif-editorial {
+  font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", serif;
+}
+
+.font-sans-body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Soft center reading veil over the dot-field canvas */
+.reading-veil {
+  background: radial-gradient(
+    ellipse 460px 65% at 50% 42%,
+    var(--bg) 42%,
+    transparent 100%
+  );
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* Editorial underline link */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--fg);
+  transition: color 0.2s ease;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--border);
+  transition: background-color 0.2s ease, transform 0.25s ease;
+}
+
+.editorial-link:hover {
+  color: var(--accent);
+}
+
+.editorial-link:hover::after {
+  background-color: var(--accent);
+}
+
+/* Sibling-dim hover effect */
+.sibling-dim-list:hover .sibling-dim-item {
+  opacity: 0.42;
+}
+
+.sibling-dim-list .sibling-dim-item {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.sibling-dim-list .sibling-dim-item:hover {
+  opacity: 1;
+}
+
+.sibling-dim-item:hover .item-title {
+  color: var(--accent);
+}
+
+/* Shiki dual-theme code blocks */
+pre.astro-code {
+  background-color: var(--code-bg) !important;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 1rem 1.15rem;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, SFMono-Regular, monospace;
+}
+
+pre.astro-code span {
+  color: var(--shiki-light);
+}
+
+html.dark pre.astro-code,
+html.dark pre.astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
+}
+
+html.dark pre.astro-code {
+  background-color: var(--code-bg) !important;
+}
+
+/* Code block wrapper with injected copy button */
+.code-block-wrapper {
+  position: relative;
+  margin: 1.5rem 0;
+}
+
+.code-block-wrapper pre.astro-code {
+  margin: 0;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, SFMono-Regular, monospace;
+}
+
+.code-block-wrapper:hover .code-copy-btn,
+.code-copy-btn:focus-visible {
+  opacity: 1;
+}
+
+.code-copy-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Editorial prose styling */
+.prose-editorial {
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.prose-editorial > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-editorial h2 {
+  font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+  color: var(--fg);
+  scroll-margin-top: 5rem;
+}
+
+.prose-editorial h3 {
+  font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+  color: var(--fg);
+  scroll-margin-top: 5rem;
+}
+
+.prose-editorial p {
+  color: var(--fg);
+}
+
+.prose-editorial a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 4px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.prose-editorial a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.prose-editorial blockquote {
+  margin: 1.5rem 0;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  font-style: italic;
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  padding-left: 1.35rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li + li {
+  margin-top: 0.45rem;
+}
+
+.prose-editorial :not(pre) > code {
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.85em;
+  padding: 0.14em 0.42em;
+  border-radius: 0.32rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+
+.prose-editorial img {
+  border-radius: 0.625rem;
+  border: 1px solid var(--border);
+  margin: 1.75rem auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.prose-editorial hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.25rem 0;
+}
+
+.prose-editorial table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 1.5rem 0;
+}
+
+.prose-editorial th,
+.prose-editorial td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+
+.prose-editorial th {
+  color: var(--muted);
+  font-weight: 500;
+}

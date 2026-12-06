@@ -1,0 +1,230 @@
+<canvas
+  id="dot-field-canvas"
+  aria-hidden="true"
+  transition:persist="dot-field"
+  class="fixed inset-0 z-0 h-full w-full pointer-events-none"
+></canvas>
+
+<script is:inline>
+  (() => {
+    const startOrAttach = () => {
+      const canvas = document.getElementById('dot-field-canvas');
+      if (!canvas) return;
+
+      const existing = window.__sariraDotField;
+      if (existing && existing.canvas === canvas && existing.active) {
+        return;
+      }
+      if (existing && typeof existing.destroy === 'function') {
+        existing.destroy();
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const spacing = 28;
+      const mouse = { x: -9999, y: -9999, active: false };
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let t = existing?.t ?? 0;
+      let rafId = null;
+
+      const getPalette = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        return {
+          isDark,
+          ink: isDark ? [233, 231, 226] : [28, 27, 24],
+          vermilion: isDark ? [214, 113, 91] : [184, 80, 58],
+        };
+      };
+
+      const drawStatic = () => {
+        const palette = getPalette();
+        ctx.clearRect(0, 0, width, height);
+        const [r, g, b] = palette.ink;
+        const alpha = palette.isDark ? 0.1 : 0.08;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        for (let x = spacing * 0.5; x < width; x += spacing) {
+          for (let y = spacing * 0.5; y < height; y += spacing) {
+            ctx.beginPath();
+            ctx.arc(x, y, 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      };
+
+      const resize = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (prefersReducedMotion) drawStatic();
+      };
+
+      const stopLoop = () => {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      const frame = () => {
+        if (document.hidden || !canvas.isConnected) {
+          rafId = null;
+          return;
+        }
+
+        const palette = getPalette();
+        ctx.clearRect(0, 0, width, height);
+        t += 0.016;
+        if (window.__sariraDotField) {
+          window.__sariraDotField.t = t;
+        }
+
+        // Two slow-drifting margin breathing cores (Lissajous orbits)
+        const cx1 = width * (0.16 + 0.09 * Math.sin(t * 0.28));
+        const cy1 = height * (0.34 + 0.22 * Math.cos(t * 0.22));
+        const p1 = 0.5 + 0.5 * Math.sin(t * 0.72);
+
+        const cx2 = width * (0.84 + 0.09 * Math.cos(t * 0.25));
+        const cy2 = height * (0.64 + 0.22 * Math.sin(t * 0.19));
+        const p2 = 0.5 + 0.5 * Math.sin(t * 0.68 + Math.PI * 0.85);
+
+        const orbRadius = Math.max(200, Math.min(340, width * 0.26));
+
+        for (let x = spacing * 0.5; x < width; x += spacing) {
+          const centerDist = Math.abs(x - width * 0.5);
+          const marginFactor =
+            width < 768 ? 0.75 : Math.min(1, Math.max(0.32, (centerDist - 210) / 240));
+
+          for (let y = spacing * 0.5; y < height; y += spacing) {
+            // Dual-frequency organic interference wave
+            const waveA = Math.sin(t * 0.85 + x * 0.0085 + y * 0.0075);
+            const waveB = Math.cos(t * 0.62 - x * 0.006 + y * 0.011);
+            const ambientWave = 0.5 + 0.25 * waveA + 0.25 * waveB;
+
+            // Margin core influence with smooth quadratic falloff
+            const d1 = Math.hypot(x - cx1, y - cy1);
+            const d2 = Math.hypot(x - cx2, y - cy2);
+            const g1 = d1 < orbRadius ? Math.pow(1 - d1 / orbRadius, 2) * (0.45 + 0.55 * p1) : 0;
+            const g2 = d2 < orbRadius ? Math.pow(1 - d2 / orbRadius, 2) * (0.45 + 0.55 * p2) : 0;
+            const orbGlow = Math.min(1, g1 + g2);
+
+            let drawX = x;
+            let drawY = y;
+            let mouseMix = 0;
+
+            if (mouse.active) {
+              const dx = x - mouse.x;
+              const dy = y - mouse.y;
+              const dist = Math.hypot(dx, dy);
+              const mouseRadius = 145;
+              if (dist < mouseRadius && dist > 0.1) {
+                const force = 1 - dist / mouseRadius;
+                drawX += (dx / dist) * force * 9;
+                drawY += (dy / dist) * force * 9;
+                mouseMix = force;
+              }
+            }
+
+            const radius =
+              0.75 + ambientWave * 0.52 * marginFactor + orbGlow * 0.85 + mouseMix * 0.9;
+            const baseAlpha =
+              (palette.isDark ? 0.065 : 0.055) +
+              (ambientWave * 0.115 + orbGlow * 0.2) * marginFactor;
+
+            const vermilionMix = Math.min(1, mouseMix + Math.max(0, orbGlow - 0.22) * 0.85);
+
+            ctx.beginPath();
+            ctx.arc(drawX, drawY, radius, 0, Math.PI * 2);
+
+            if (vermilionMix > 0.08) {
+              const r = Math.round(
+                palette.ink[0] + (palette.vermilion[0] - palette.ink[0]) * vermilionMix
+              );
+              const g = Math.round(
+                palette.ink[1] + (palette.vermilion[1] - palette.ink[1]) * vermilionMix
+              );
+              const b = Math.round(
+                palette.ink[2] + (palette.vermilion[2] - palette.ink[2]) * vermilionMix
+              );
+              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${baseAlpha + vermilionMix * 0.26})`;
+            } else {
+              ctx.fillStyle = `rgba(${palette.ink[0]}, ${palette.ink[1]}, ${palette.ink[2]}, ${baseAlpha})`;
+            }
+
+            ctx.fill();
+          }
+        }
+
+        rafId = requestAnimationFrame(frame);
+      };
+
+      const startLoop = () => {
+        if (!prefersReducedMotion && !document.hidden && rafId === null) {
+          rafId = requestAnimationFrame(frame);
+        }
+      };
+
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      };
+
+      const onMouseMove = (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      };
+
+      const onMouseLeave = () => {
+        mouse.active = false;
+      };
+
+      const observer = new MutationObserver(() => {
+        if (prefersReducedMotion) drawStatic();
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+
+      resize();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      if (!prefersReducedMotion) {
+        window.addEventListener('mousemove', onMouseMove, { passive: true });
+        document.addEventListener('mouseleave', onMouseLeave);
+        startLoop();
+      }
+
+      window.__sariraDotField = {
+        canvas,
+        active: true,
+        t,
+        destroy() {
+          this.active = false;
+          stopLoop();
+          observer.disconnect();
+          window.removeEventListener('resize', resize);
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          window.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseleave', onMouseLeave);
+        },
+      };
+    };
+
+    startOrAttach();
+    if (!window.__sariraDotFieldPageLoadBound) {
+      window.__sariraDotFieldPageLoadBound = true;
+      document.addEventListener('astro:page-load', startOrAttach);
+    }
+  })();
+</script>

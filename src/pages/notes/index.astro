@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, getPublishedNotes, getSlug, stageMeta } from '@/utils/content';
+
+const notes = await getPublishedNotes();
+---
+
+<BaseLayout title="笔记" description="数字花园：学习备忘、API 踩坑与随时生长的碎片知识。">
+  <div class="space-y-10">
+    <header class="space-y-3 border-b border-[var(--border)] pb-6">
+      <div class="flex items-baseline justify-between gap-4">
+        <h1 class="font-serif-editorial text-2xl font-semibold text-[var(--fg)]">
+          数字花园 · 笔记
+        </h1>
+        <span class="text-xs font-mono-code tabular-nums text-[var(--muted)]">
+          共 {notes.length} 篇
+        </span>
+      </div>
+      <p class="text-sm text-[var(--muted)]">
+        允许不完美的半成品存在。想法刚冒头就记下来，以后想到再慢慢浇水。
+      </p>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs" id="note-stage-filter">
+        <button
+          type="button"
+          data-filter-stage="all"
+          class="stage-filter-btn cursor-pointer text-[var(--accent)] font-medium transition-colors"
+        >
+          全部
+        </button>
+        <button
+          type="button"
+          data-filter-stage="evergreen"
+          class="stage-filter-btn cursor-pointer text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+        >
+          🌳 已沉淀
+        </button>
+        <button
+          type="button"
+          data-filter-stage="growing"
+          class="stage-filter-btn cursor-pointer text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+        >
+          🌿 完善中
+        </button>
+        <button
+          type="button"
+          data-filter-stage="seed"
+          class="stage-filter-btn cursor-pointer text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+        >
+          🌱 刚记下
+        </button>
+      </div>
+    </header>
+
+    <ul class="sibling-dim-list divide-y divide-[var(--border)]">
+      {
+        notes.map((note) => {
+          const slug = getSlug(note.id);
+          const stage = stageMeta[note.data.stage];
+          const displayDate = note.data.updatedDate ?? note.data.pubDate;
+          return (
+            <li class="sibling-dim-item note-row py-3.5" data-stage={note.data.stage}>
+              <a
+                href={`/notes/${slug}`}
+                class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4 no-underline"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span
+                    class:list={[
+                      'text-xs px-1.5 py-0.5 rounded shrink-0 border border-[var(--border)]',
+                      note.data.stage === 'growing' ? 'text-[var(--accent)]' : 'text-[var(--muted)]',
+                    ]}
+                  >
+                    {stage.full}
+                  </span>
+                  <span class="item-title text-[15px] font-medium text-[var(--fg)] truncate transition-colors">
+                    {note.data.title}
+                  </span>
+                </div>
+                <span class="text-xs font-mono-code tabular-nums shrink-0 text-[var(--muted)]">
+                  {note.data.updatedDate ? `更新 ${formatDate(displayDate)}` : formatDate(displayDate)}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const setupNoteFilter = () => {
+        const container = document.getElementById('note-stage-filter');
+        if (!container || container.dataset.bound === '1') return;
+        container.dataset.bound = '1';
+
+        const buttons = Array.from(container.querySelectorAll('.stage-filter-btn'));
+        const rows = Array.from(document.querySelectorAll('.note-row'));
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const selected = btn.getAttribute('data-filter-stage') || 'all';
+            buttons.forEach((b) => {
+              const active = b === btn;
+              b.style.color = active ? 'var(--accent)' : '';
+              b.style.fontWeight = active ? '500' : '';
+            });
+            rows.forEach((row) => {
+              const stage = row.getAttribute('data-stage');
+              row.style.display = selected === 'all' || stage === selected ? '' : 'none';
+            });
+          });
+        });
+      };
+
+      setupNoteFilter();
+      document.addEventListener('astro:page-load', setupNoteFilter);
+    })();
+  </script>
+</BaseLayout>

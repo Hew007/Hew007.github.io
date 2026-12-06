@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Giscus from '@/components/Giscus';
+import { formatDate, getPublishedEssays, getReadingTime, getSlug } from '@/utils/content';
+
+export async function getStaticPaths() {
+  const essays = await getPublishedEssays();
+  return essays.map((essay) => ({
+    params: { slug: getSlug(essay.id) },
+    props: { essay },
+  }));
+}
+
+const { essay } = Astro.props;
+const { Content } = await render(essay);
+const readingTime = getReadingTime(essay.body);
+const slug = getSlug(essay.id);
+---
+
+<BaseLayout
+  title={essay.data.title}
+  description={essay.data.description ?? `${essay.data.title} — 舍利子的生活随笔`}
+  ogImage={`/og/essays/${slug}.png`}
+  article={true}
+>
+  <article>
+    <div class="mb-8">
+      <a
+        href="/essays"
+        class="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+      >
+        <span aria-hidden="true">←</span> 返回随笔列表
+      </a>
+    </div>
+
+    <header class="space-y-4 pb-8 border-b border-[var(--border)]">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono-code tabular-nums text-[var(--muted)]">
+        <time datetime={essay.data.pubDate.toISOString()}>{formatDate(essay.data.pubDate)}</time>
+        <span>·</span>
+        <span>约 {readingTime} 分钟阅读</span>
+      </div>
+
+      <h1 class="font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-snug text-[var(--fg)]">
+        {essay.data.title}
+      </h1>
+
+      {
+        essay.data.description && (
+          <p class="text-[15px] leading-relaxed text-[var(--muted)]">{essay.data.description}</p>
+        )
+      }
+    </header>
+
+    <div class="prose-editorial py-8">
+      <Content />
+    </div>
+
+    <Giscus client:visible />
+  </article>
+</BaseLayout>

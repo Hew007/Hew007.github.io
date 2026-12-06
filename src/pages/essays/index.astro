@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, getPublishedEssays, getSlug } from '@/utils/content';
+
+const essays = await getPublishedEssays();
+---
+
+<BaseLayout title="随笔" description="生活观察、书影音摘录与有意思的事情。">
+  <div class="space-y-10">
+    <header class="space-y-3 border-b border-[var(--border)] pb-6">
+      <div class="flex items-baseline justify-between gap-4">
+        <h1 class="font-serif-editorial text-2xl font-semibold text-[var(--fg)]">随笔</h1>
+        <span class="text-xs font-mono-code tabular-nums text-[var(--muted)]">
+          共 {essays.length} 篇
+        </span>
+      </div>
+      <p class="text-sm text-[var(--muted)]">
+        技术之外的记录：生活碎片、读书摘录，或者突然觉得有意思的事。
+      </p>
+    </header>
+
+    <ul class="sibling-dim-list divide-y divide-[var(--border)]">
+      {
+        essays.map((essay) => {
+          const slug = getSlug(essay.id);
+          return (
+            <li class="sibling-dim-item py-4">
+              <a href={`/essays/${slug}`} class="block space-y-1.5 no-underline">
+                <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4">
+                  <span class="item-title text-[15.5px] font-medium text-[var(--fg)] transition-colors">
+                    {essay.data.title}
+                  </span>
+                  <span class="text-xs font-mono-code tabular-nums shrink-0 text-[var(--muted)]">
+                    {formatDate(essay.data.pubDate)}
+                  </span>
+                </div>
+                {essay.data.description && (
+                  <p class="text-xs leading-relaxed text-[var(--muted)] line-clamp-2">
+                    {essay.data.description}
+                  </p>
+                )}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</BaseLayout>

@@ -1,0 +1,173 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+import {
+  formatDate,
+  formatShortDate,
+  getPublishedEssays,
+  getPublishedNotes,
+  getPublishedPosts,
+  getSlug,
+  stageMeta,
+} from '@/utils/content';
+
+const posts = (await getPublishedPosts()).slice(0, 5);
+const notes = (await getPublishedNotes()).slice(0, 5);
+const essays = (await getPublishedEssays()).slice(0, 3);
+---
+
+<BaseLayout>
+  <div class="space-y-16">
+    <!-- Minimal Intro Bio -->
+    <section class="space-y-5">
+      <div class="space-y-3">
+        <h1 class="font-serif-editorial text-2xl sm:text-[28px] font-semibold tracking-tight leading-snug text-[var(--fg)]">
+          你好，我是舍利子。
+        </h1>
+        <p class="text-[15px] leading-[1.85] text-[var(--muted)]">
+          一名 Web 开发者，目前在某行业头部科技公司从事 AI + 大前端方向研发，也是一名 AI 中度使用者与科技爱好者。这里用来沉淀技术思考、记录学习笔记和工具探索体验，偶尔也写下生活里有意思的事。
+        </p>
+        <p class="text-[15px] leading-[1.85] text-[var(--muted)]">
+          喜欢克制的排版、有呼吸感的留白，以及那些藏在细节里的前端手艺。<span class="font-serif-editorial italic text-[var(--fg)]">「{SITE.motto}」</span>。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-5 pt-1 text-sm">
+        <a href="/posts" class="editorial-link">
+          全部文章 <span aria-hidden="true">→</span>
+        </a>
+        <a href="/notes" class="editorial-link">
+          数字花园 <span aria-hidden="true">→</span>
+        </a>
+        <a href="/about" class="editorial-link">
+          关于我 <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Recent Posts -->
+    <section class="space-y-4">
+      <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-2.5">
+        <h2 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
+          近期文章 · Posts
+        </h2>
+        <a href="/posts" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
+          查看全部 →
+        </a>
+      </div>
+
+      <ul class="sibling-dim-list divide-y divide-[var(--border)]">
+        {
+          posts.map((post) => {
+            const slug = getSlug(post.id);
+            return (
+              <li class="sibling-dim-item py-3.5">
+                <a
+                  href={`/posts/${slug}`}
+                  class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 no-underline"
+                >
+                  <div class="flex items-baseline gap-2.5 min-w-0">
+                    <span class="item-title text-[15px] font-medium text-[var(--fg)] transition-colors truncate">
+                      {post.data.title}
+                    </span>
+                    {post.data.hasDemo && (
+                      <span class="text-xs px-1.5 py-0.5 rounded shrink-0 bg-[var(--accent-soft)] text-[var(--accent)]">
+                        含交互演示
+                      </span>
+                    )}
+                  </div>
+                  <div class="flex items-center gap-3 text-xs shrink-0 font-mono-code tabular-nums text-[var(--muted)]">
+                    <span>{post.data.category}</span>
+                    <span>{formatDate(post.data.pubDate)}</span>
+                  </div>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <!-- Digital Garden Notes -->
+    <section class="space-y-4">
+      <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-2.5">
+        <h2 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
+          生长中的笔记 · Digital Garden
+        </h2>
+        <a href="/notes" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
+          随手记，持续修订 →
+        </a>
+      </div>
+
+      <ul class="sibling-dim-list space-y-2.5">
+        {
+          notes.map((note) => {
+            const slug = getSlug(note.id);
+            const stage = stageMeta[note.data.stage];
+            const displayDate = note.data.updatedDate ?? note.data.pubDate;
+            return (
+              <li class="sibling-dim-item py-1">
+                <a
+                  href={`/notes/${slug}`}
+                  class="flex items-baseline justify-between gap-4 no-underline"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      class:list={[
+                        'text-xs px-1.5 py-0.5 rounded shrink-0 border border-[var(--border)]',
+                        note.data.stage === 'growing' ? 'text-[var(--accent)]' : 'text-[var(--muted)]',
+                      ]}
+                    >
+                      {stage.full}
+                    </span>
+                    <span class="item-title text-[14.5px] text-[var(--fg)] truncate transition-colors">
+                      {note.data.title}
+                    </span>
+                  </div>
+                  <span class="text-xs font-mono-code tabular-nums shrink-0 text-[var(--muted)]">
+                    {formatShortDate(displayDate)}
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <!-- Essays -->
+    <section class="space-y-4">
+      <div class="flex items-baseline justify-between border-b border-[var(--border)] pb-2.5">
+        <h2 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
+          生活随笔 · Essays
+        </h2>
+        <a href="/essays" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
+          更多片段 →
+        </a>
+      </div>
+
+      <ul class="sibling-dim-list space-y-2.5">
+        {
+          essays.map((essay) => {
+            const slug = getSlug(essay.id);
+            return (
+              <li class="sibling-dim-item py-1">
+                <a
+                  href={`/essays/${slug}`}
+                  class="flex items-baseline justify-between gap-4 no-underline"
+                >
+                  <span class="item-title text-[14.5px] text-[var(--fg)] truncate transition-colors">
+                    {essay.data.title}
+                  </span>
+                  <span class="text-xs font-mono-code tabular-nums shrink-0 text-[var(--muted)]">
+                    {formatDate(essay.data.pubDate).slice(0, 7)}
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

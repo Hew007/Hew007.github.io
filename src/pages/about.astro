@@ -1,0 +1,77 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout title="关于" description="关于舍利子、这个博客以及写作与技术栈。">
+  <article class="space-y-12">
+    <header class="space-y-3 border-b border-[var(--border)] pb-6">
+      <h1 class="font-serif-editorial text-2xl font-semibold text-[var(--fg)]">关于我</h1>
+      <p class="text-sm font-serif-editorial italic text-[var(--muted)]">
+        {SITE.motto}
+      </p>
+    </header>
+
+    <div class="prose-editorial">
+      <p>
+        你好，我是<strong>舍利子</strong>（<code>Hew.iShare</code> / <code>ruofeng.</code>），一名 <strong>Web 开发者</strong>。目前就职于某行业头部科技公司，主要负责 <strong>AI + 大前端</strong> 方向的研发工作。
+      </p>
+      <p>
+        平时是一名 <strong>AI 中度使用者</strong>，主力在用 <strong>Google</strong>、<strong>OpenAI</strong> 和 <strong>Anthropic</strong> 几家的模型，偶尔也会用 <strong>DeepSeek</strong> 等，习惯把它们融进日常开发与学习流程，主要以实际使用和探索为主，也会顺手记录一些直白的体验与简单评测；同时也是个 <strong>科技爱好者</strong>，长期关注 IT、软件工程与科技行业的新变化。
+      </p>
+      <p>
+        之前的博客断断续续写过几年，中间因为工作忙加上旧主题维护繁琐搁置了一段时间。这次重新拾起来，删掉了冗余组件，只保留自己真正愿意打开、愿意写字的模样：克制的留白、顺眼的排版，以及藏在细节里的一点前端手艺。
+      </p>
+
+      <h2>做过的一些东西</h2>
+      <ul>
+        <li>
+          <a href="https://github.com/hew007/glim" target="_blank" rel="noopener noreferrer">glim ↗</a>：按一下，看一眼，走。Windows 上的极简划词翻译与查词工具。
+        </li>
+        <li>
+          <a href="https://github.com/hew007/chrome-debug-mcp" target="_blank" rel="noopener noreferrer">chrome-debug-mcp ↗</a>：让 AI Agent 直接连接运行中的 Chrome 浏览器、实时读取控制台日志的 MCP 服务。
+        </li>
+        <li>
+          <a href="https://github.com/hew007/product-blueprint-skill" target="_blank" rel="noopener noreferrer">product-blueprint-skill ↗</a>：把原始产品想法梳理成经过事实校验 PRD 的 Agent Skill。
+        </li>
+        <li>
+          <a href="https://github.com/hew007/woof-browser-bench" target="_blank" rel="noopener noreferrer">woof-browser-bench ↗</a>：浏览器端 TTS 实测对比：WebGPU 与 Pyodide/WASM 运行时。
+        </li>
+        <li>
+          <a href="https://github.com/hew007/clash-verge-split-routing" target="_blank" rel="noopener noreferrer">clash-verge-split-routing ↗</a>：Clash Verge Rev 多订阅域名分流 Skill。
+        </li>
+      </ul>
+
+      <h2>这里会放些什么</h2>
+      <ul>
+        <li>
+          <strong>文章（Posts）</strong>：相对完整的 Web / 大前端原理拆解、工程实践与教程分享，以及 AI 工具和模型的实用探索与简单评测。遇到适合直观展示的概念，会在 MDX 里顺手做个小交互。
+        </li>
+        <li>
+          <strong>笔记（Digital Garden）</strong>：平时的踩坑备忘、API 片段与学习笔记。不追求一次性写完美，用「刚记下 / 完善中 / 已沉淀」标记状态，想到就继续修订。
+        </li>
+        <li>
+          <strong>随笔（Essays）</strong>：技术之外的读书摘录、日常观察和偶尔遇到的有意思的事。
+        </li>
+      </ul>
+
+      <h2>关于这个站点</h2>
+      <p>
+        用 <strong>Astro</strong> + <strong>React</strong> + <strong>Tailwind CSS</strong> + <strong>MDX</strong> 搭建，托管在 GitHub Pages。浅色取宣纸暖白，深色取深邃炭黑，辅以克制的朱砂淡红点缀与微点阵呼吸背景。
+      </p>
+
+      <h2>联系我</h2>
+      <ul>
+        <li>
+          GitHub：<a href={SITE.github} target="_blank" rel="noopener noreferrer">@hew007</a>
+        </li>
+        <li>
+          X：<a href={SITE.x} target="_blank" rel="noopener noreferrer">{SITE.xHandle}</a>
+        </li>
+        <li>
+          订阅更新：<a href="/rss.xml">RSS Feed</a>
+        </li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

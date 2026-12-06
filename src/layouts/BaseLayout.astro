@@ -1,0 +1,116 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import DotFieldBackground from '@/components/DotFieldBackground.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { SITE } from '@/config/site';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  article?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  ogImage = '/og/default.png',
+  article = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.brand}` : `${SITE.title} · ${SITE.brandEn}`;
+const canonicalURL = new URL(Astro.url.pathname, SITE.url);
+const ogImageURL = new URL(ogImage, SITE.url);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL.toString()} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonicalURL.toString()} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL.toString()} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL.toString()} />
+
+    <ClientRouter />
+
+    <!-- Prevent theme flash on initial load and view transitions -->
+    <script is:inline>
+      (() => {
+        const applyTheme = (doc = document) => {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = saved ? saved === 'dark' : prefersDark;
+          doc.documentElement.classList.toggle('dark', isDark);
+        };
+        applyTheme();
+        document.addEventListener('astro:before-swap', (e) => {
+          if (e.newDocument) applyTheme(e.newDocument);
+        });
+      })();
+    </script>
+  </head>
+  <body class="relative min-h-screen flex flex-col overflow-x-hidden">
+    <DotFieldBackground />
+    <div class="reading-veil fixed inset-0 z-0" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex-1 flex flex-col">
+      <Header />
+      <main class="flex-1 w-full max-w-[700px] mx-auto px-5 sm:px-0">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+
+    <!-- Enhance code blocks with copy buttons -->
+    <script is:inline>
+      (() => {
+        const enhanceCodeBlocks = () => {
+          document.querySelectorAll('pre.astro-code').forEach((pre) => {
+            if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'code-block-wrapper';
+            pre.parentNode?.insertBefore(wrapper, pre);
+            wrapper.appendChild(pre);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-copy-btn';
+            btn.textContent = '复制';
+            btn.addEventListener('click', async () => {
+              const code = pre.querySelector('code')?.innerText ?? pre.innerText;
+              try {
+                await navigator.clipboard.writeText(code);
+                btn.textContent = '已复制 ✓';
+              } catch {
+                btn.textContent = '失败';
+              }
+              setTimeout(() => {
+                btn.textContent = '复制';
+              }, 1600);
+            });
+            wrapper.appendChild(btn);
+          });
+        };
+        enhanceCodeBlocks();
+        document.addEventListener('astro:page-load', enhanceCodeBlocks);
+      })();
+    </script>
+  </body>
+</html>

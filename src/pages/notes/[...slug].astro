@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import Giscus from '@/components/Giscus';
+import { formatDate, getPublishedNotes, getSlug, stageMeta } from '@/utils/content';
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes();
+  return notes.map((note) => ({
+    params: { slug: getSlug(note.id) },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+const { Content, headings } = await render(note);
+const slug = getSlug(note.id);
+const stage = stageMeta[note.data.stage];
+---
+
+<BaseLayout
+  title={note.data.title}
+  description={note.data.description ?? `${note.data.title} — 舍利子的数字花园笔记`}
+  ogImage={`/og/notes/${slug}.png`}
+  article={true}
+>
+  <article class="relative">
+    <TableOfContents headings={headings} />
+
+    <div class="mb-8">
+      <a
+        href="/notes"
+        class="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+      >
+        <span aria-hidden="true">←</span> 返回笔记花园
+      </a>
+    </div>
+
+    <header class="space-y-4 pb-8 border-b border-[var(--border)]">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono-code tabular-nums text-[var(--muted)]">
+        <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--fg)] font-sans-body">
+          {stage.full}
+        </span>
+        <span>种下于 {formatDate(note.data.pubDate)}</span>
+        {
+          note.data.updatedDate && (
+            <>
+              <span>·</span>
+              <span>最后修订 {formatDate(note.data.updatedDate)}</span>
+            </>
+          )
+        }
+      </div>
+
+      <h1 class="font-serif-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-snug text-[var(--fg)]">
+        {note.data.title}
+      </h1>
+
+      {
+        note.data.description && (
+          <p class="text-[15px] leading-relaxed text-[var(--muted)]">{note.data.description}</p>
+        )
+      }
+    </header>
+
+    <div class="prose-editorial py-8">
+      <Content />
+    </div>
+
+    <Giscus client:visible />
+  </article>
+</BaseLayout>

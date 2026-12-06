@@ -1,5 +1,19 @@
+# build output
+dist/
+.astro/
 
+# dependencies
 node_modules/
-src/.vuepress/.cache/
-src/.vuepress/.temp/
-src/.vuepress/dist/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.*
+
+# macOS / editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

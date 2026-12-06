@@ -1,0 +1,78 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  tocHeadings.length > 0 && (
+    <aside
+      aria-label="文章目录"
+      class="hidden xl:block fixed top-32 left-[calc(50%+390px)] w-48 text-xs space-y-2.5"
+    >
+      <div class="uppercase tracking-wider font-medium text-[var(--muted)]">目录</div>
+      <ul id="toc-list" class="space-y-1.5 border-l border-[var(--border)] pl-3">
+        {tocHeadings.map((h) => (
+          <li class:list={[h.depth === 3 ? 'pl-2.5' : '']}>
+            <a
+              href={`#${h.slug}`}
+              data-toc-slug={h.slug}
+              class="toc-link block py-0.5 leading-snug text-[var(--muted)] hover:text-[var(--fg)] transition-colors truncate"
+              title={h.text}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+<script is:inline>
+  (() => {
+    const setupTocObserver = () => {
+      const links = Array.from(document.querySelectorAll('.toc-link'));
+      if (links.length === 0) return;
+
+      const targets = links
+        .map((link) => {
+          const slug = link.getAttribute('data-toc-slug');
+          return slug ? document.getElementById(slug) : null;
+        })
+        .filter(Boolean);
+
+      if (targets.length === 0) return;
+
+      const setActive = (slug) => {
+        links.forEach((link) => {
+          const isCurrent = link.getAttribute('data-toc-slug') === slug;
+          link.style.color = isCurrent ? 'var(--accent)' : '';
+          link.style.fontWeight = isCurrent ? '500' : '';
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setActive(entry.target.id);
+              break;
+            }
+          }
+        },
+        { rootMargin: '-12% 0px -70% 0px', threshold: 0 }
+      );
+
+      targets.forEach((el) => observer.observe(el));
+    };
+
+    setupTocObserver();
+    document.addEventListener('astro:page-load', setupTocObserver);
+  })();
+</script>
