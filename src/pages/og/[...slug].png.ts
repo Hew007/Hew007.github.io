@@ -125,7 +125,7 @@ function renderOgSvg(data: OgPayload): string {
   <text x="86" y="554" font-family="Noto Serif CJK SC, Songti SC, Microsoft YaHei, Georgia, serif" font-size="26" font-weight="700" fill="#1C1B18">
     ${escapeXml(SITE.brand)}
   </text>
-  <text x="176" y="554" font-family="Georgia, serif" font-style="italic" font-size="24" fill="#6F6C65">
+  <text x="150" y="554" font-family="Georgia, serif" font-style="italic" font-size="24" fill="#6F6C65">
     ${escapeXml(SITE.brandEn)}
   </text>
   <text x="1114" y="554" text-anchor="end" font-family="Consolas, Microsoft YaHei, monospace" font-size="20" fill="#6F6C65">

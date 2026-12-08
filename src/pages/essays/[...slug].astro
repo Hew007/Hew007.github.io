@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Giscus from '@/components/Giscus';
-import { formatDate, getPublishedEssays, getReadingTime, getSlug } from '@/utils/content';
+import { formatDate, getPublishedEssays, getReadingTime, getSlug, getWordCount } from '@/utils/content';
 
 export async function getStaticPaths() {
   const essays = await getPublishedEssays();
@@ -15,14 +15,24 @@ export async function getStaticPaths() {
 const { essay } = Astro.props;
 const { Content } = await render(essay);
 const readingTime = getReadingTime(essay.body);
+const wordCount = getWordCount(essay.body);
 const slug = getSlug(essay.id);
 ---
 
 <BaseLayout
   title={essay.data.title}
-  description={essay.data.description ?? `${essay.data.title} — 舍利子的生活随笔`}
+  description={essay.data.description ?? `${essay.data.title} — 若风的生活随笔`}
   ogImage={`/og/essays/${slug}.png`}
   article={true}
+  pubDate={essay.data.pubDate}
+  section="随笔"
+  tags={essay.data.tags}
+  wordCount={wordCount}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '随笔', href: '/essays/' },
+    { name: essay.data.title, href: `/essays/${slug}/` },
+  ]}
 >
   <article>
     <div class="mb-8">

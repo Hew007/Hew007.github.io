@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import Giscus from '@/components/Giscus';
-import { formatDate, getPublishedNotes, getSlug, stageMeta } from '@/utils/content';
+import { formatDate, getPublishedNotes, getSlug, getWordCount, stageMeta } from '@/utils/content';
 
 export async function getStaticPaths() {
   const notes = await getPublishedNotes();
@@ -17,13 +17,24 @@ const { note } = Astro.props;
 const { Content, headings } = await render(note);
 const slug = getSlug(note.id);
 const stage = stageMeta[note.data.stage];
+const wordCount = getWordCount(note.body);
 ---
 
 <BaseLayout
   title={note.data.title}
-  description={note.data.description ?? `${note.data.title} — 舍利子的数字花园笔记`}
+  description={note.data.description ?? `${note.data.title} — 若风的数字花园笔记`}
   ogImage={`/og/notes/${slug}.png`}
   article={true}
+  pubDate={note.data.pubDate}
+  updatedDate={note.data.updatedDate}
+  section="数字花园笔记"
+  tags={note.data.tags}
+  wordCount={wordCount}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '笔记', href: '/notes/' },
+    { name: note.data.title, href: `/notes/${slug}/` },
+  ]}
 >
   <article class="relative">
     <TableOfContents headings={headings} />
@@ -42,12 +53,12 @@ const stage = stageMeta[note.data.stage];
         <span class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--fg)] font-sans-body">
           {stage.full}
         </span>
-        <span>种下于 {formatDate(note.data.pubDate)}</span>
+        <span>种下于 <time datetime={note.data.pubDate.toISOString()}>{formatDate(note.data.pubDate)}</time></span>
         {
           note.data.updatedDate && (
             <>
               <span>·</span>
-              <span>最后修订 {formatDate(note.data.updatedDate)}</span>
+              <span>最后修订 <time datetime={note.data.updatedDate.toISOString()}>{formatDate(note.data.updatedDate)}</time></span>
             </>
           )
         }

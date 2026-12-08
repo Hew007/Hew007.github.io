@@ -1,4 +1,4 @@
-# 舍利子的博客 · ruofeng.
+# 若风的博客 · ruofeng.
 
 基于 **Astro 5 + React + Tailwind CSS v4 + MDX** 构建的极简个人博客与数字花园。
 

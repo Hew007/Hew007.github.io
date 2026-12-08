@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import Giscus from '@/components/Giscus';
-import { formatDate, getPublishedPosts, getReadingTime, getSlug } from '@/utils/content';
+import { formatDate, getPublishedPosts, getReadingTime, getSlug, getWordCount } from '@/utils/content';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -20,6 +20,7 @@ export async function getStaticPaths() {
 const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 const readingTime = getReadingTime(post.body);
+const wordCount = getWordCount(post.body);
 const slug = getSlug(post.id);
 ---
 
@@ -28,6 +29,16 @@ const slug = getSlug(post.id);
   description={post.data.description}
   ogImage={`/og/posts/${slug}.png`}
   article={true}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  section={post.data.category}
+  tags={post.data.tags}
+  wordCount={wordCount}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '文章', href: '/posts/' },
+    { name: post.data.title, href: `/posts/${slug}/` },
+  ]}
 >
   <article class="relative">
     <TableOfContents headings={headings} />

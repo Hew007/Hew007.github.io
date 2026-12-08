@@ -25,6 +25,16 @@ export function formatShortDate(date: Date): string {
   return `${m}-${d}`;
 }
 
+export function getWordCount(rawBody: string = ''): number {
+  const cleaned = rawBody
+    .replace(/^---[\s\S]*?---/, '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const cjkChars = (cleaned.match(/[\u4e00-\u9fa5]/g) || []).length;
+  const latinWords = (cleaned.replace(/[\u4e00-\u9fa5]/g, ' ').match(/[a-zA-Z0-9_]+/g) || []).length;
+  return cjkChars + latinWords;
+}
+
 export function getReadingTime(rawBody: string = ''): number {
   const cleaned = rawBody
     .replace(/^---[\s\S]*?---/, '')

@@ -1,0 +1,32 @@
+# 若风的博客 · ruofeng. (https://hew007.github.io/)
+User-agent: *
+Allow: /
+
+# AI Search & Retrieval Crawlers (SGO / GEO)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+Sitemap: https://hew007.github.io/sitemap-index.xml
+# LLMs Index: https://hew007.github.io/llms.txt
+# LLMs Full Corpus: https://hew007.github.io/llms-full.txt

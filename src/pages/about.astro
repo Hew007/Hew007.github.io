@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
 ---
 
-<BaseLayout title="关于" description="关于舍利子、这个博客以及写作与技术栈。">
+<BaseLayout title="关于" description="关于若风（知乎「萧若风」/ 公众号「灰度以北」/ X @ruofeng_x）、这个博客以及写作与技术栈。">
   <article class="space-y-12">
     <header class="space-y-3 border-b border-[var(--border)] pb-6">
       <h1 class="font-serif-editorial text-2xl font-semibold text-[var(--fg)]">关于我</h1>
@@ -14,7 +14,7 @@ import { SITE } from '@/config/site';
 
     <div class="prose-editorial">
       <p>
-        你好，我是<strong>舍利子</strong>（<code>Hew.iShare</code> / <code>ruofeng.</code>），一名 <strong>Web 开发者</strong>。目前就职于某行业头部科技公司，主要负责 <strong>AI + 大前端</strong> 方向的研发工作。
+        你好，我是<strong>若风</strong>（知乎「萧若风」 / 公众号「灰度以北」 / X <code>@ruofeng_x</code>），一名 <strong>Web 开发者</strong>。目前就职于某行业头部科技公司，主要负责 <strong>AI + 大前端</strong> 方向的研发工作。
       </p>
       <p>
         平时是一名 <strong>AI 中度使用者</strong>，主力在用 <strong>Google</strong>、<strong>OpenAI</strong> 和 <strong>Anthropic</strong> 几家的模型，偶尔也会用 <strong>DeepSeek</strong> 等，习惯把它们融进日常开发与学习流程，主要以实际使用和探索为主，也会顺手记录一些直白的体验与简单评测；同时也是个 <strong>科技爱好者</strong>，长期关注 IT、软件工程与科技行业的新变化。
@@ -69,7 +69,13 @@ import { SITE } from '@/config/site';
           X：<a href={SITE.x} target="_blank" rel="noopener noreferrer">{SITE.xHandle}</a>
         </li>
         <li>
-          订阅更新：<a href="/rss.xml">RSS Feed</a>
+          知乎：<a href={SITE.zhihu} target="_blank" rel="noopener noreferrer">{SITE.zhihuName}</a>
+        </li>
+        <li>
+          微信公众号：{SITE.wechatName}
+        </li>
+        <li>
+          订阅更新：<a href="/rss.xml">RSS Feed</a> · <a href="/llms.txt">llms.txt</a>
         </li>
       </ul>
     </div>
