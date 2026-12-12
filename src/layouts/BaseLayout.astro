@@ -161,6 +161,16 @@ const jsonLdString = JSON.stringify({
 
     <ClientRouter />
 
+    {import.meta.env.PROD && SITE.analytics.umamiWebsiteId && (
+      <script
+        is:inline
+        defer
+        src={SITE.analytics.umamiScriptUrl}
+        data-website-id={SITE.analytics.umamiWebsiteId}
+        data-domains={SITE.analytics.umamiDomains}
+      ></script>
+    )}
+
     <!-- Prevent theme flash on initial load and view transitions -->
     <script is:inline>
       (() => {

@@ -23,4 +23,9 @@ export const SITE = {
     mapping: 'pathname',
     lang: 'zh-CN',
   },
+  analytics: {
+    umamiScriptUrl: 'https://cloud.umami.is/script.js',
+    umamiWebsiteId: '1962e23a-1a3a-43c7-abec-d4319786665c',
+    umamiDomains: 'hew007.github.io',
+  },
 } as const;
