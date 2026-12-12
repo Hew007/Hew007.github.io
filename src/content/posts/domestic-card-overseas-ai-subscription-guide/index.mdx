@@ -1,0 +1,226 @@
+---
+title: "国内用 Visa/万事达卡订阅海外 AI：最简路径与原理"
+description: "结合一次 Apple Pay 绑卡与更正经历，整理国内 Visa/万事达卡订阅 ChatGPT、Claude、Gemini 的安卓与苹果实操步骤，并解释背后的支付结算机制。"
+pubDate: 2026-12-12
+category: "AI"
+tags: ["AI", "效率工具", "支付指南"]
+hasDemo: true
+draft: false
+---
+
+import { Image } from 'astro:assets';
+import AiPaymentFlowDiagram from '@/components/mdx/AiPaymentFlowDiagram';
+import gpStep1 from './img-gp-01-avatar.jpg';
+import gpStep2 from './img-gp-02-payments-menu.png';
+import gpStep3 from './img-gp-03-payment-methods.jpg';
+import gpStep4 from './img-gp-04-add-card.png';
+
+> 本文实测信息核对于 2026 年 12 月。苹果、谷歌与各家 AI 服务商的支付风控规则随时可能调整，具体费用和是否支持以操作时页面提示为准。
+
+2026 年 12 月，我在 X（[@ruofeng_x](https://x.com/ruofeng_x)）上发过一条不准确的分享，当天又发了一篇更正。
+
+当时我看到国内银行发行的 Visa 卡也能绑定 Apple Pay，就用自己的招行 Visa 全币种卡试了一下。卡片顺利绑进了钱包，我自己账号里本来已经有现成订阅，只点到支付界面就以为直接可以付款了，于是发帖说[“苹果礼品卡可以丢弃了”](https://x.com/ruofeng_x/status/2130461471264186717)。
+
+帖子发出去没多久，评论区就有几位朋友按这个方法去试，反馈说卡片能绑定 Apple Pay，但在 ChatGPT 里实际付款时还是被拒绝。核实之后，我当天发了[更正帖](https://x.com/ruofeng_x/status/2130651658439012537)说明情况并道歉：自己只测到绑卡，没有走完真实扣款这一步。美区 Apple ID 要买海外服务，还是得靠官网礼品卡。
+
+![X 原帖与更正帖：招行 Visa 绑上 Apple Pay 但实际支付 GPT 订阅被拒](./img-01-x-correction.png)
+
+写这篇文章，是想把这件事前前后后理清楚。如果你手里已经有国内银行的双币或全币种 **Visa / 万事达（Mastercard）卡**，暂时没办海外实体卡，也不想专门再去开需要护照认证的虚拟卡，可以看看国内目前比较省事的两种官方做法，以及为什么有些入口看起来能用、点下去却付不了款。
+
+需要先说明适用范围。这里介绍的都是手机应用内的订阅方式，也就是在应用商店下载 **ChatGPT、Claude、Gemini、Grok** 等官方 App，然后在 App 里面升级个人会员。订阅绑定在账号上，手机上开通之后，回到电脑网页端或桌面客户端登录同一个账号一样能用。至于 OpenAI / Anthropic 的 **API 充值**，或者 **Cursor** 这类只走网页收银台的服务，因为没有手机商店内购入口，没法通过这个方法解决。
+
+## 一、几种常见付费方式的实测结果
+
+先把国内 Visa / 万事达卡在不同入口上的实测情况列在下面：
+
+| 付款方式 | 实际收款方 (MoR) | 下游能否看到中国卡地区 / BIN | 国内 Visa/MC 实测结果 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **安卓 Google Play 应用内订阅** | Google | Google 可见；AI 厂商看不到 | 通过率较高 | 安卓用户最省事 |
+| **美区苹果官网买礼品卡 → App 内订阅** | 买卡：Apple 零售<br />订阅：Apple | 买卡阶段看国际卡通道；订阅阶段 AI 厂商看不到 | 实测可用，官网原价无折价损耗 | 苹果用户推荐这种方式 |
+| **美区 App Store 直接用 Apple Pay** | Apple | Apple 可识别发卡国为中国大陆 | 绑卡可通过，扣款容易被拒 | 绑定成功不代表能扣款 |
+| **AI 官网网页直接填卡（Stripe 等）** | AI 厂商 | 暴露完整卡号、BIN 与发卡国 | 实测大多会被拒 | 容易触发地区风控 |
+| **AI 官网网页用 Apple Pay / Google Pay** | AI 厂商 | 网关仍能识别底层发卡国 | 同样容易被拒 | 只是调用钱包提交付款 |
+
+## 二、为什么有的方式能过，有的会被拒
+
+同样一张招行 Visa 卡，在官网和美区 App Store 会被拦下来，放到安卓 Google Play 里直接订阅、或者去美区苹果官网买礼品卡却能付款成功。可以先在下面的交互组件里切换标签，对照看每条路径经过了哪些校验：
+
+<AiPaymentFlowDiagram client:visible />
+
+背后的原因主要和两个机制有关。
+
+### 1. 谁是实际收款方（Merchant of Record，MoR）
+
+跨境支付里有一个概念叫 **Merchant of Record（MoR，记录商家）**，指的是在法律和账务上直接向消费者收款、处理税务和拒付风险的那一方。
+
+当你在 **chatgpt.com** 或 **claude.ai** 网页端直接输入卡号付款时，OpenAI 或 Anthropic 自己（经由 Stripe 等支付处理商）就是 MoR。这些服务目前没有面向中国大陆和香港地区直接销售，所以支付网关只要检测到卡片属于不支持的地区，或者网络 IP 与美国账单地址对不上，就会直接拒绝这笔交易。
+
+当你通过 **Google Play** 或 **App Store** 在手机端订阅时，**Google 或 Apple 变成了 MoR**。资金先付给应用商店，再由商店扣除渠道抽成后统一结算给 AI 厂商。在这个过程里，OpenAI 和 Anthropic 只能收到订单流水和地区标记，看不到你的银行卡号，也不知道发卡行在哪里。
+
+### 2. 钱包里的虚拟卡号（DPAN）不会隐藏发卡国
+
+很多人看到 Apple Pay 或 Google Pay 会生成一个虚拟设备卡号，就以为能把国内卡伪装成海外卡，其实不是这样。
+
+实体卡加入手机钱包时，卡组织确实会执行令牌化（Tokenization），用设备账号 **DPAN** 替代真实的实体卡号 **FPAN**。这样做的目的是防止真实卡号泄露和被盗刷，并不会隐藏银行卡的归属地。在网关清算时，Stripe 等处理商依然可以根据令牌目录映射出卡片前几位的 **BIN** 和 **发卡国家（Issuer Country）**。
+
+所以会出现两种常见情况：
+
+- **在 AI 官网点击 Apple Pay 或 Google Pay 按钮**：AI 厂商依然是收款方，钱包提交的令牌照样带着中国大陆的发卡国信息，还是过不了地区风控。
+- **卡绑进了 Apple Wallet，却在美区 App Store 付不了款**：把卡放进 Apple Wallet 看的是发卡行支不支持苹果钱包协议；而美区 App Store 对数字订阅会核对付款方式和商店地区是否一致。美区商店要求本地发行的支付方式，检测到卡来自中国大陆，扣款就会失败。
+
+### 3. Google Play 和 Google Pay、苹果官网和 App Store 的分工
+
+理清收款主体之后，几个容易混淆的入口就比较明确了：
+
+- **Google Play 和 Google Pay**：Google Play 是应用商店，走内购时 Google 当 MoR 隔开了 AI 厂商的风控，而且 Google Play 付款资料允许海外账号绑定中国发行的国际信用卡。网页上结账时的 Google Pay 按钮只是一个钱包付款工具，走网页直付时收款方还是 AI 厂商。
+- **美区苹果官网和 App Store**：苹果美国官网网页端面向全球买家零售，对国际 Visa 和万事达卡比较包容。先在网页端把外币资金买成官方电子礼品卡，充进美区 Apple ID 余额，就把跨区银行卡转换成了美区账户里的本地余额。后面在 App 内订阅时，App Store 只扣账户余额，不再去核对银行卡归属地。
+
+## 三、安卓用户：通过 Google Play 绑定国内卡
+
+如果有安卓手机，并且 Google Play 环境正常，安卓是目前操作步数最少的方式，不需要买礼品卡中转。
+
+我自己的招行 Visa 全币种卡一直这样用。最早我把 Google 付款资料设在**日区**，订阅了 Claude、ChatGPT 和 Gemini；后来为了少算汇率差，把付款资料改成了**美国免税州**，同样顺利绑定并扣款。
+
+### 网页入口和手机端的区别
+
+如果打算绑定银行卡，**建议直接在安卓手机上的 Google Play App 里操作**。有些朋友习惯在电脑网页里找入口，这里有三个域名容易看花：
+
+- **Google Play 网页端付款方式**：`play.google.com/store/paymentmethods`，直接对应你当前的 Google Play 商店账户。
+- **Google 账号付款方式页面**：`myaccount.google.com/paymentmethods`，如果你的 Google 账号下面同时有中国区、美区或多个地区的付款资料，可以在页面右上角点击 `Switch payments profile` 切换后再管理卡片。
+- **Google 付款中心（`pay.google.com`）**：这是 Google 账户统一的后台账务中心，用来管理各地区的付款资料、账单地址和订阅记录，和在第三方网站上点击 Google Pay 钱包结账不是一回事。
+
+### 手机端绑定和订阅步骤
+
+1. **确认 Google 账号的付款地区**：打开 Google Play（或在付款中心确认），保证当前生效的付款资料在支持相应 AI 服务的海外地区。如果还没建过，建议建在**美国免税州**（如俄勒冈州 Oregon、特拉华州 Delaware 等），月度续费时不会多扣一层州消费税。
+2. **添加国内 Visa 或万事达卡**：在 Google Play 首页点右上角头像，依次进入「付款和订阅」→「付款方式」→「添加信用卡或借记卡」，填入国内银行的 Visa 或 Mastercard 信息。纯银联单标卡（62 开头且卡面没有 Visa/MC 标识）在这里无法绑定。
+3. **在官方 App 内订阅**：保持网络和对应地区环境稳定，打开从 Google Play 下载的 ChatGPT、Claude 或 Gemini，点击升级会员即可扣款。
+
+<div class="my-6 grid grid-cols-2 md:grid-cols-4 gap-3 not-prose">
+  <figure class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 space-y-1.5">
+    <Image src={gpStep1} alt="Google Play 首页点击右上角账号头像" class="w-full h-auto rounded border border-[var(--border)]" />
+    <figcaption class="text-xs text-[var(--muted)] leading-snug text-center">① 点击右上角头像</figcaption>
+  </figure>
+  <figure class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 space-y-1.5">
+    <Image src={gpStep2} alt="Google Play 菜单选择付款和订阅" class="w-full h-auto rounded border border-[var(--border)]" />
+    <figcaption class="text-xs text-[var(--muted)] leading-snug text-center">② 选择「付款和订阅」</figcaption>
+  </figure>
+  <figure class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 space-y-1.5">
+    <Image src={gpStep3} alt="在付款和订阅页选择付款方式" class="w-full h-auto rounded border border-[var(--border)]" />
+    <figcaption class="text-xs text-[var(--muted)] leading-snug text-center">③ 进入「付款方式」</figcaption>
+  </figure>
+  <figure class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 space-y-1.5">
+    <Image src={gpStep4} alt="点击添加信用卡或借记卡绑定 Visa 或万事达卡" class="w-full h-auto rounded border border-[var(--border)]" />
+    <figcaption class="text-xs text-[var(--muted)] leading-snug text-center">④ 添加 Visa / 万事达卡</figcaption>
+  </figure>
+</div>
+
+绑卡和订阅前还有两件小事值得检查：一是先在发卡行 App 里确认卡片开启了**境外线上无卡支付**开关和外币额度；二是确定好付款地区后尽量不要短时间来回切换国家或频繁删改付款资料，避免触发 Google 账号验证要求上传身份和地址证明。
+
+## 四、苹果用户：在美区官网买礼品卡充值
+
+在 iPhone 上，因为直接用国内卡绑美区 App Store 或直刷 Apple Pay 很容易被拒，比较稳妥的做法是去美区苹果官网买官方电子礼品卡，兑换到美区 Apple ID 余额后再在 App 里订阅。
+
+如果还没有美区 Apple ID，或者还不清楚兑换礼品卡后的账号设置，可以先看我之前记录的两篇笔记：
+
+- [注册一个专门用来下载海外应用的美区 Apple ID](/notes/us-apple-id-registration-guide/)（建议只登录在「媒体与购买项目」里，不动国区 iCloud 主账号）
+- [美区 Apple ID 绑定付款方式与礼品卡充值实操](/notes/us-apple-id-payment-guide/)（包含兑换后补全账单地址的排错过程）
+
+### 为什么要在网页端购买，而不是在 App 里买
+
+买卡前要注意入口：**请用浏览器打开美区苹果官网（[apple.com/gift-cards](https://www.apple.com/gift-cards/)，进入后点击 Buy），不要在手机上的 App Store 或 Apple Store App 里直接购买充值。**
+
+我前两天先试了在手机商店应用内买卡，直接失败；查了一下最近社区里的反馈，商店端拦截确实很普遍，很多人改到 `apple.com` 网页端把账单地址填成中国后反而顺利扣款了。
+
+网页端目前有两种我都试通的方法：
+
+- **方法一：Apple Pay 结账**：如果国内 Visa 卡已经加进了苹果钱包，在 iPhone 的 Safari 打开美区官网购物袋时，可以直接点击黑色的 `Check out with Apple Pay` 付款，实测可以正常买下礼品卡。
+- **方法二：游客模式（Guest Checkout）手填卡号**：即使手里没有苹果浏览器环境，在 Windows 电脑用 Edge 或 Chrome 也可以完成。我在电脑上用游客模式、手填招行 Visa 卡和中国账单地址买了 `$25.00` 的电子礼品卡，零消费税，一次下单成功。
+
+### 游客模式购买 7 步实测流程
+
+下面是 Windows + Edge 浏览器实测 `$25` 电子礼品卡的完整流程（姓名、街道、邮箱和订单号中间几位数已局部打码）：
+
+1. **选择 Email 电子卡、卡面和面额**：确认底部地区显示 **United States**（避免自动跳回中文官网），发送方式选 **Email**，面额按需选（建议首次先买 `$25` 或 `$10` 测试），收件邮箱填自己常用的国际邮箱（Gmail、Outlook 等），点击加入购物袋。
+
+   ![美区苹果官网选择 Email 电子礼品卡与卡面](./img-guest-01-email-card.png)
+
+2. **在购物袋选择结账按钮**：核对商品为 `Apple Gift Card by Email`、金额 `$25.00`。苹果设备可以直接点左边黑色 `Check out with Apple Pay`，电脑走游客模式点击右边蓝色 `Check Out`。
+
+   ![购物袋页面对比 Check out with Apple Pay 与 Check Out](./img-guest-02-bag-choice.jpg)
+
+3. **选择右侧 `Continue as Guest`**：在登录提示页不要登录美区 Apple ID，直接点击右侧 **Guest Checkout** 下的按钮，省去新白号在官网结账时的历史地区审核。
+
+   ![选择 Guest Checkout 的 Continue as Guest](./img-guest-03-continue-guest.png)
+
+4. **选择银行卡付款（`Credit or Debit Card`）**：页面列出了支持的卡组织，包括 Visa 和 Mastercard（下方灰色 `PayPal` 提示不支持购买礼品卡）。选第一项后填入卡号、有效期和 CVV，点 `Continue`。
+
+   ![选择 Credit or Debit Card 银行卡支付方式](./img-guest-04-payment-method.png)
+
+5. **账单地址（Billing Address）选择 `China`**：Country/Region 下拉选 **China**，下面用拼音填写省份、城市和街道信息，并在 `Contact Information` 里填入接收订单通知的邮箱。
+
+   ![Billing Address 国家选择 China 并填写国内拼音地址](./img-guest-05-billing-china.png)
+
+6. **核对订单后提交**：在核对页可以看到 `Apple Gift Card by Email $25.00`、`Pay in full with: VISA` 以及 `Billing address: ... China`。向下滚动确认 `Subtotal` 和 `Total` 同为 `$25.00`（税费为 `$0`），勾选防诈骗条款框，点击 **Place Your Order**。
+
+   ![核对 VISA 卡与 China 账单地址及 $25.00 零税费后下单](./img-guest-06-order-review.png)
+
+7. **等待邮件收码**：页面出现 `Your order has been placed.` 后即代表下单成功，一般几分钟到 1 小时内，苹果会把带 `X` 开头的 16 位兑换码发到收件邮箱。
+
+   ![Your order has been placed 下单成功页面](./img-guest-07-order-placed.png)
+
+### 关于账单地址和消费税的两个误区
+
+网上很多早期教程会教人在官网买礼品卡时编造一个俄勒冈州免税地址当账单地址。结合这次实测，其实可以简单处理：
+
+第一，**买电子礼品卡时可以直接填中国真实拼音地址**。因为电子卡通过邮箱发货、没有实体快递，官网收银台支持 `China` 账单地址。填写和国内卡片一致的账单地址，比随手生成无关的美国地址更不容易引起风控冲突。
+
+第二，**买礼品卡本身全美免税，消费税是在 App Store 消费时算的**。不管买卡时填中国还是美国哪个州，`$25` 礼品卡都只扣 `$25`。真正影响后续每月扣 `$19.99` 还是会加收州税的，是你把礼品卡兑换进美区 Apple ID 后，在 App Store 扣费那一刻**你账号资料里设置的美国账单州**。免税州地址（例如 Oregon 或 Delaware）应该填在你的美区 Apple ID 账单资料里。
+
+另外走游客模式时，第一次建议买 `$10`、`$25` 或 `$50` 这类小额测试，尽量不要上来就买 `$100` 以上的大额卡。大额虚拟商品订单容易被系统砍单；如果真遇到砍单，预授权金额会在几天内自动退回原卡，这时不要短时间用同一张卡连续反复提交，避免卡片被拉进官网风控名单。
+
+### 兑换和订阅
+
+拿到邮箱里的 16 位代码后，在 iPhone 打开 App Store（登录美区账号），点右上角头像选择「兑换充值卡或代码」充入余额。如果这个美区账号以前只下载过免费 App、没有完善过账单地址，第一次扣款前记得把账号里的美国账单信息填完整，具体排错步骤我在[美区 Apple ID 充值实操](/notes/us-apple-id-payment-guide/)里写过。余额到账后，打开 ChatGPT 或 Claude App 点击升级会员，系统就会直接从余额里扣费。
+
+## 五、几个容易忽略的问题
+
+除了买卡和绑卡，这段时间在 X 上看到不少朋友付完款依然碰到麻烦，比较常见的是下面四类情况。
+
+### 1. 第三方低价礼品卡和虚拟卡的取舍
+
+淘宝和闲鱼上经常能搜到 8 折、85 折的美区礼品卡，但正常官方采购没有这么大的长期差价，这些低价卡里混杂着不少盗刷他人信用卡套现的“黑卡”。一旦原持卡人发起拒付追诉，苹果顺着批次就能追踪到兑换账户，严重时会导致余额清零甚至封掉整个 Apple ID。自己手头本来就有国内 Visa 或万事达卡，去官网原价购买会稳妥得多。
+
+至于海外虚拟卡（包括常说的 U 卡），它比较适合两类人：一类是手里完全没有外币信用卡，另一类是需要给 **Cursor** 或者 **OpenAI / Anthropic API** 充值（只能走网页信用卡结算）。如果只是用手机 App 订阅聊天助手，开 U 卡要过护照和境外地址 KYC，充值和消费也有手续费损耗，还要担心某些卡段被 Stripe 批量封杀，能直接用自己名下的信用卡解决就不需要再多绕一层。
+
+### 2. 手机上扣了费，电脑网页登录却是免费版
+
+出现这种情况，多半是因为在 iPhone App 里注册或登录时点了“通过 Apple 登录（Continue with Apple）”，并且开启了“隐藏我的电子邮件”。系统会为你生成一个 `@privaterelay.appleid.com` 的随机邮箱作为新账号。回到电脑网页端再用自己的 Gmail 登录，两边其实是两个独立的账号，订阅权益自然同步不过来。建议手机和电脑统一使用固定邮箱或同一个 Google 账号登录。
+
+### 3. 跨平台重复扣款
+
+苹果账户余额不足导致续订失败时，系统会在后台继续尝试重试扣款。如果这时候你没有先去苹果设置里关掉自动续订，就直接去网页端或 Google Play 又买了一遍会员，过几天一旦往美区 Apple ID 里充了值，原本那笔苹果订阅可能会自动恢复扣款，变成两个渠道同时收费。更换付费渠道前，务必先在原订阅平台的「订阅管理」里点取消并确认已结束。
+
+### 4. 通过 Apple 订阅 Google One 的限制
+
+如果你打算订阅 Google 的 AI 会员计划（Google One AI Premium），并且后面可能还会单独购买额外的 AI Credits，建议直接用安卓 Google Play 或 Google 官方网页端订阅。社区里不少反馈提到，通过苹果 App Store 账单开通的 Google One 套餐，在购买额外 AI Credits 时会受到生态限制。
+
+## 六、常见问题
+
+**招行之外，其他国内银行的 Visa 或万事达卡能用吗？**  
+可以按同样方法尝试。只要卡面带有 Visa 或 Mastercard 标识（纯 62 开头的单标银联卡不行），并且在银行 App 里开通了境外线上交易功能，通常都可以绑定 Google Play 或在苹果官网买卡。不同银行的风控松紧有差异，主流商业银行的双币或全币种卡整体会稳一些，遇到发卡行拦截时打银行客服电话核对一下一般就能放行。
+
+**苹果官网游客模式如果遇到砍单怎么办？**  
+被砍单后银行卡的预授权扣款会在几个工作日内退回，不用担心资金损失。可以先检查单次金额是否过大（建议降到 `$10` 或 `$25`），换一个更稳定的网络环境或用浏览器无痕窗口重试，注意不要在短时间内连续刷好几单。如果手头有苹果设备且卡片已绑进钱包，改用 Safari 里的 Apple Pay 结账，或者直接借用安卓设备走 Google Play 往往更快。
+
+**在 Google Play 绑定了卡片，以后不想用了怎么取消续费？**  
+打开手机里的 Google Play 商店，点击右上角头像，进入「付款和订阅」→「订阅」，找到对应的 ChatGPT 或 Claude 项目点击「取消订阅」。确认取消后，当前已付费周期结束后就不会再从信用卡扣款。
+
+---
+
+把这几条渠道的扣款主体理顺之后，各自的做法都很直接：安卓用户直接在 Google Play 绑定国内卡；苹果用户多一步去官网网页买电子礼品卡，避开来路不明的低价卡，基本都能长期稳定用下去。如果后续你在实测其他银行卡时遇到新的情况，欢迎在评论区或 X（[@ruofeng_x](https://x.com/ruofeng_x)）告诉我。
+
+### 参考资料
+
+- [Apple Gift Card 美国官网入口](https://www.apple.com/gift-cards/)
+- [Apple 官方文档：取消 Apple 提供的订阅](https://support.apple.com/zh-cn/118428)
+- [Google Play 帮助中心：取消、暂停或更改订阅](https://support.google.com/googleplay/answer/7018481)
