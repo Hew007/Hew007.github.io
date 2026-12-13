@@ -33,6 +33,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache Astro build & image assets
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/astro
+          key: astro-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'astro.config.mjs') }}-${{ github.sha }}
+          restore-keys: |
+            astro-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'astro.config.mjs') }}-
+            astro-cache-${{ runner.os }}-
+
       - name: Build Astro site
         run: npm run build
 

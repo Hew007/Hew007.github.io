@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import DotFieldBackground from '@/components/DotFieldBackground.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import SearchModal from '@/components/SearchModal.astro';
 import { SITE } from '@/config/site';
 import '@/styles/global.css';
 
@@ -231,6 +232,70 @@ const jsonLdString = JSON.stringify({
         };
         enhanceCodeBlocks();
         document.addEventListener('astro:page-load', enhanceCodeBlocks);
+      })();
+    </script>
+
+    <!-- Native image lightbox & wide-table horizontal scroll wrapper -->
+    <dialog id="img-lightbox" class="img-lightbox" aria-label="图片放大预览">
+      <button type="button" class="img-lightbox-close" aria-label="关闭预览">×</button>
+      <img id="img-lightbox-target" src="" alt="" />
+      <p id="img-lightbox-caption" class="img-lightbox-caption"></p>
+    </dialog>
+
+    <SearchModal />
+
+    <script is:inline>
+      (() => {
+        const enhanceTables = () => {
+          document.querySelectorAll('.prose-editorial table').forEach((table) => {
+            if (table.parentElement?.classList.contains('table-scroll-wrap')) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'table-scroll-wrap';
+            table.parentNode?.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        };
+
+        const closeLightbox = () => {
+          const dialog = document.getElementById('img-lightbox');
+          if (dialog?.open) dialog.close();
+        };
+
+        if (!window.__ruofengLightboxBound) {
+          window.__ruofengLightboxBound = true;
+
+          document.addEventListener('click', (e) => {
+            const target = e.target;
+            if (!(target instanceof Element)) return;
+
+            const dialog = document.getElementById('img-lightbox');
+            if (dialog?.open && (target === dialog || target.closest('#img-lightbox'))) {
+              dialog.close();
+              return;
+            }
+
+            const img = target.closest('.prose-editorial img');
+            if (!img || !(img instanceof HTMLImageElement)) return;
+            if (img.closest('a')) return;
+
+            const lightboxTarget = document.getElementById('img-lightbox-target');
+            const caption = document.getElementById('img-lightbox-caption');
+            if (!(dialog instanceof HTMLDialogElement) || !(lightboxTarget instanceof HTMLImageElement)) return;
+
+            lightboxTarget.src = img.currentSrc || img.src;
+            lightboxTarget.alt = img.alt || '';
+            if (caption) {
+              caption.textContent = img.alt || '';
+              caption.style.display = img.alt ? 'block' : 'none';
+            }
+            dialog.showModal();
+          });
+
+          document.addEventListener('astro:before-preparation', closeLightbox);
+          document.addEventListener('astro:page-load', enhanceTables);
+        }
+
+        enhanceTables();
       })();
     </script>
   </body>

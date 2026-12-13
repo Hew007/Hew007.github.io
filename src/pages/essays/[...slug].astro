@@ -34,10 +34,11 @@ const slug = getSlug(essay.id);
     { name: essay.data.title, href: `/essays/${slug}/` },
   ]}
 >
-  <article>
-    <div class="mb-8">
+  <article data-pagefind-body>
+    <span class="hidden" data-pagefind-meta="section:随笔"></span>
+    <div class="mb-8" data-pagefind-ignore>
       <a
-        href="/essays"
+        href="/essays/"
         class="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
       >
         <span aria-hidden="true">←</span> 返回随笔列表

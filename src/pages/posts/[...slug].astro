@@ -40,12 +40,13 @@ const slug = getSlug(post.id);
     { name: post.data.title, href: `/posts/${slug}/` },
   ]}
 >
-  <article class="relative">
+  <article class="relative" data-pagefind-body>
+    <span class="hidden" data-pagefind-meta="section:文章"></span>
     <TableOfContents headings={headings} />
 
-    <div class="mb-8">
+    <div class="mb-8" data-pagefind-ignore>
       <a
-        href="/posts"
+        href="/posts/"
         class="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
       >
         <span aria-hidden="true">←</span> 返回文章列表
@@ -98,12 +99,13 @@ const slug = getSlug(post.id);
       (prevPost || nextPost) && (
         <nav
           aria-label="上下篇文章"
+          data-pagefind-ignore
           class="mt-10 pt-6 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs"
         >
           <div>
             {prevPost && (
               <a
-                href={`/posts/${getSlug(prevPost.id)}`}
+                href={`/posts/${getSlug(prevPost.id)}/`}
                 class="group block space-y-1 no-underline"
               >
                 <span class="text-[var(--muted)]">← 上一篇</span>
@@ -116,7 +118,7 @@ const slug = getSlug(post.id);
           <div class="sm:text-right">
             {nextPost && (
               <a
-                href={`/posts/${getSlug(nextPost.id)}`}
+                href={`/posts/${getSlug(nextPost.id)}/`}
                 class="group block space-y-1 no-underline"
               >
                 <span class="text-[var(--muted)]">下一篇 →</span>

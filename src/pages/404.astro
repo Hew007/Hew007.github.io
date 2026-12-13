@@ -1,0 +1,137 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getPublishedEssays,
+  getPublishedNotes,
+  getPublishedPosts,
+  getSlug,
+} from '@/utils/content';
+
+const [posts, notes, essays] = await Promise.all([
+  getPublishedPosts(),
+  getPublishedNotes(),
+  getPublishedEssays(),
+]);
+
+const catalog = [
+  ...posts.map((p) => {
+    const slug = getSlug(p.id);
+    return { title: p.data.title, href: `/posts/${slug}/`, slug, kind: '文章' };
+  }),
+  ...notes.map((n) => {
+    const slug = getSlug(n.id);
+    return { title: n.data.title, href: `/notes/${slug}/`, slug, kind: '笔记' };
+  }),
+  ...essays.map((e) => {
+    const slug = getSlug(e.id);
+    return { title: e.data.title, href: `/essays/${slug}/`, slug, kind: '随笔' };
+  }),
+];
+---
+
+<BaseLayout title="页面未找到 (404)" description="你访问的页面不存在或已移动。">
+  <section class="py-10 sm:py-16 space-y-8">
+    <div class="space-y-3">
+      <p class="text-xs font-mono-code tracking-wider uppercase text-[var(--accent)]">
+        404 · NOT FOUND
+      </p>
+      <h1 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[var(--fg)]">
+        找不到这个页面
+      </h1>
+      <p class="text-[15px] leading-relaxed text-[var(--muted)]">
+        链接可能输入有误，或是在博客改版迁移时更换了路径。
+      </p>
+    </div>
+
+    <div
+      id="legacy-match-box"
+      class="hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5"
+    >
+      <p class="text-xs font-medium text-[var(--muted)]">你是不是在找：</p>
+      <ul id="legacy-match-list" class="space-y-2 text-sm"></ul>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 pt-2 text-sm">
+      <a href="/" class="editorial-link">
+        返回首页 <span aria-hidden="true">→</span>
+      </a>
+      <a href="/posts/" class="editorial-link">
+        全部文章 <span aria-hidden="true">→</span>
+      </a>
+      <a href="/notes/" class="editorial-link">
+        数字花园 <span aria-hidden="true">→</span>
+      </a>
+      <button
+        type="button"
+        data-open-search
+        class="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+      >
+        搜索全站 (Ctrl+K)
+      </button>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ catalog }}>
+    (() => {
+      const matchLegacyUrl = () => {
+        const box = document.getElementById('legacy-match-box');
+        const list = document.getElementById('legacy-match-list');
+        if (!box || !list || !Array.isArray(catalog)) return;
+
+        const rawPath = decodeURIComponent(window.location.pathname || '')
+          .replace(/\/+$/, '')
+          .replace(/\.html?$/i, '');
+        const segments = rawPath.split('/').filter(Boolean);
+        const tail = (segments[segments.length - 1] || '').toLowerCase();
+        if (!tail) return;
+
+        const cleanTail = tail.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+        const exact = catalog.filter(
+          (item) =>
+            item.slug.toLowerCase() === tail || item.slug.toLowerCase() === cleanTail
+        );
+
+        let matches = exact;
+        if (matches.length === 0) {
+          const tokens = cleanTail.split(/[-_]+/).filter((t) => t.length >= 2);
+          matches = catalog
+            .map((item) => {
+              const s = item.slug.toLowerCase();
+              const score = tokens.reduce((acc, t) => (s.includes(t) ? acc + 1 : acc), 0);
+              return { item, score };
+            })
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3)
+            .map((x) => x.item);
+        }
+
+        if (matches.length === 0) return;
+
+        list.innerHTML = '';
+        matches.slice(0, 3).forEach((item) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = item.href;
+          a.className = 'inline-flex items-center gap-2 text-[var(--fg)] hover:text-[var(--accent)] underline decoration-[var(--border)] underline-offset-4 transition-colors';
+
+          const badge = document.createElement('span');
+          badge.className = 'text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] text-[var(--muted)] no-underline';
+          badge.textContent = item.kind;
+
+          const text = document.createElement('span');
+          text.textContent = item.title;
+
+          a.appendChild(badge);
+          a.appendChild(text);
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        box.classList.remove('hidden');
+      };
+
+      matchLegacyUrl();
+      document.addEventListener('astro:page-load', matchLegacyUrl);
+    })();
+  </script>
+</BaseLayout>

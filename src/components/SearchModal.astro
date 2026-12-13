@@ -1,0 +1,253 @@
+<dialog
+  id="site-search-modal"
+  aria-label="全站搜索"
+  class="m-auto w-[min(92vw,600px)] max-h-[82vh] rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] p-0 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-[2px] open:flex open:flex-col overflow-hidden"
+>
+  <div class="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
+    <svg
+      class="w-4 h-4 shrink-0 text-[var(--muted)]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-3.5-3.5"></path>
+    </svg>
+
+    <input
+      id="site-search-input"
+      type="search"
+      autocomplete="off"
+      placeholder="搜索文章、笔记或随笔..."
+      class="w-full bg-transparent text-sm text-[var(--fg)] placeholder:text-[var(--muted)] focus:outline-none"
+    />
+
+    <button
+      id="site-search-close"
+      type="button"
+      class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--bg)] text-[11px] font-mono-code text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer shrink-0"
+    >
+      ESC
+    </button>
+  </div>
+
+  <div
+    id="site-search-results"
+    class="flex-1 overflow-y-auto p-3 space-y-1.5 text-sm min-h-[120px] max-h-[60vh]"
+  >
+    <p class="px-2 py-6 text-center text-xs text-[var(--muted)]">
+      输入关键词搜索站内全部文章、数字花园笔记与随笔
+    </p>
+  </div>
+
+  <div class="flex items-center justify-between px-4 py-2 border-t border-[var(--border)] bg-[var(--surface)] text-[11px] text-[var(--muted)]">
+    <span>↑ ↓ 选择 · Enter 打开</span>
+    <span class="font-mono-code">Ctrl/⌘ + K</span>
+  </div>
+</dialog>
+
+<script is:inline>
+  (() => {
+    let pagefind = null;
+    let loadingPromise = null;
+    let activeIdx = -1;
+    let debounceTimer = null;
+
+    const getEls = () => ({
+      dialog: document.getElementById('site-search-modal'),
+      input: document.getElementById('site-search-input'),
+      results: document.getElementById('site-search-results'),
+      closeBtn: document.getElementById('site-search-close'),
+    });
+
+    const loadPagefind = async () => {
+      if (pagefind) return pagefind;
+      if (!loadingPromise) {
+        loadingPromise = (async () => {
+          const pfPath = '/pagefind/pagefind.js';
+          const mod = await import(pfPath);
+          await mod.init();
+          pagefind = mod;
+          return mod;
+        })();
+      }
+      return loadingPromise;
+    };
+
+    const setHint = (text) => {
+      const { results } = getEls();
+      if (!results) return;
+      results.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'px-2 py-6 text-center text-xs text-[var(--muted)] leading-relaxed';
+      p.textContent = text;
+      results.appendChild(p);
+    };
+
+    const updateSelection = () => {
+      const { results } = getEls();
+      if (!results) return;
+      const items = Array.from(results.querySelectorAll('a[data-search-item]'));
+      items.forEach((el, idx) => {
+        if (idx === activeIdx) {
+          el.classList.add('border-[var(--accent)]', 'bg-[var(--surface)]');
+          el.classList.remove('border-transparent');
+          el.scrollIntoView({ block: 'nearest' });
+        } else {
+          el.classList.remove('border-[var(--accent)]', 'bg-[var(--surface)]');
+          el.classList.add('border-transparent');
+        }
+      });
+    };
+
+    const runSearch = async (query) => {
+      const q = query.trim();
+      activeIdx = -1;
+      if (!q) {
+        setHint('输入关键词搜索站内全部文章、数字花园笔记与随笔');
+        return;
+      }
+
+      try {
+        const pf = await loadPagefind();
+        const search = await pf.search(q);
+        const topResults = await Promise.all(search.results.slice(0, 12).map((r) => r.data()));
+        const { results } = getEls();
+        if (!results) return;
+
+        if (topResults.length === 0) {
+          setHint(`未找到与 “${q}” 相关的内容`);
+          return;
+        }
+
+        results.innerHTML = '';
+        topResults.forEach((item) => {
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.setAttribute('data-search-item', '1');
+          a.className =
+            'block rounded-lg border border-transparent p-2.5 hover:bg-[var(--surface)] transition-colors no-underline space-y-1';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center gap-2 min-w-0';
+
+          const section = item.meta?.section;
+          if (section) {
+            const badge = document.createElement('span');
+            badge.className =
+              'text-[11px] px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] shrink-0';
+            badge.textContent = section;
+            header.appendChild(badge);
+          }
+
+          const titleEl = document.createElement('span');
+          titleEl.className = 'text-sm font-medium text-[var(--fg)] truncate';
+          titleEl.textContent = item.meta?.title || item.url;
+          header.appendChild(titleEl);
+          a.appendChild(header);
+
+          if (item.excerpt) {
+            const excerptEl = document.createElement('p');
+            excerptEl.className = 'text-xs text-[var(--muted)] leading-relaxed line-clamp-2';
+            excerptEl.innerHTML = item.excerpt;
+            a.appendChild(excerptEl);
+          }
+
+          a.addEventListener('click', () => {
+            const { dialog } = getEls();
+            if (dialog?.open) dialog.close();
+          });
+
+          results.appendChild(a);
+        });
+      } catch {
+        setHint('本地开发模式下未加载静态索引，运行 npm run build && npm run preview 可测试完整搜索。');
+      }
+    };
+
+    const openSearch = () => {
+      const { dialog, input } = getEls();
+      if (!dialog) return;
+      if (!dialog.open) dialog.showModal();
+      input?.focus();
+      input?.select();
+      loadPagefind().catch(() => {});
+    };
+
+    window.__openSiteSearch = openSearch;
+
+    const bindModalElements = () => {
+      const { dialog, input, closeBtn } = getEls();
+      if (!dialog || dialog.dataset.bound === '1') return;
+      dialog.dataset.bound = '1';
+
+      closeBtn?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      input?.addEventListener('input', () => {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          runSearch(input.value);
+        }, 120);
+      });
+
+      input?.addEventListener('keydown', (e) => {
+        const { results } = getEls();
+        const items = results ? Array.from(results.querySelectorAll('a[data-search-item]')) : [];
+        if (items.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % items.length;
+          updateSelection();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          activeIdx = activeIdx <= 0 ? items.length - 1 : activeIdx - 1;
+          updateSelection();
+        } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+          e.preventDefault();
+          items[activeIdx].click();
+        }
+      });
+    };
+
+    if (!window.__ruofengSearchBound) {
+      window.__ruofengSearchBound = true;
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const { dialog } = getEls();
+          if (dialog?.open) {
+            dialog.close();
+          } else {
+            openSearch();
+          }
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target?.closest?.('[data-open-search]');
+        if (trigger) {
+          e.preventDefault();
+          openSearch();
+        }
+      });
+
+      document.addEventListener('astro:before-preparation', () => {
+        const { dialog } = getEls();
+        if (dialog?.open) dialog.close();
+      });
+
+      document.addEventListener('astro:page-load', bindModalElements);
+    }
+
+    bindModalElements();
+  })();
+</script>

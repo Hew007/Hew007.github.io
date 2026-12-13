@@ -25,7 +25,7 @@ const essays = (await getPublishedEssays()).slice(0, 3);
           你好，我是若风。
         </h1>
         <p class="text-[15px] leading-[1.85] text-[var(--muted)]">
-          一名 Web 开发者，目前在某行业头部科技公司从事 AI + 大前端方向研发，也是一名 AI 中度使用者与科技爱好者。这里用来沉淀技术思考、记录学习笔记和工具探索体验，偶尔也写下生活里有意思的事。
+          一名 Web 开发者，目前主攻 AI + 大前端方向，也是一名 AI 中度使用者与科技爱好者。这里用来沉淀技术思考、记录学习笔记和工具探索体验，偶尔也写下生活里有意思的事。
         </p>
         <p class="text-[15px] leading-[1.85] text-[var(--muted)]">
           喜欢克制的排版、有呼吸感的留白，以及那些藏在细节里的前端手艺。<span class="font-serif-editorial italic text-[var(--fg)]">「{SITE.motto}」</span>。
@@ -33,13 +33,13 @@ const essays = (await getPublishedEssays()).slice(0, 3);
       </div>
 
       <div class="flex flex-wrap items-center gap-5 pt-1 text-sm">
-        <a href="/posts" class="editorial-link">
+        <a href="/posts/" class="editorial-link">
           全部文章 <span aria-hidden="true">→</span>
         </a>
-        <a href="/notes" class="editorial-link">
+        <a href="/notes/" class="editorial-link">
           数字花园 <span aria-hidden="true">→</span>
         </a>
-        <a href="/about" class="editorial-link">
+        <a href="/about/" class="editorial-link">
           关于我 <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -51,7 +51,7 @@ const essays = (await getPublishedEssays()).slice(0, 3);
         <h2 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
           近期文章 · Posts
         </h2>
-        <a href="/posts" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
+        <a href="/posts/" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
           查看全部 →
         </a>
       </div>
@@ -63,7 +63,7 @@ const essays = (await getPublishedEssays()).slice(0, 3);
             return (
               <li class="sibling-dim-item py-3.5">
                 <a
-                  href={`/posts/${slug}`}
+                  href={`/posts/${slug}/`}
                   class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 no-underline"
                 >
                   <div class="flex items-baseline gap-2.5 min-w-0">
@@ -94,7 +94,7 @@ const essays = (await getPublishedEssays()).slice(0, 3);
         <h2 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
           生长中的笔记 · Digital Garden
         </h2>
-        <a href="/notes" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
+        <a href="/notes/" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
           随手记，持续修订 →
         </a>
       </div>
@@ -108,7 +108,7 @@ const essays = (await getPublishedEssays()).slice(0, 3);
             return (
               <li class="sibling-dim-item py-1">
                 <a
-                  href={`/notes/${slug}`}
+                  href={`/notes/${slug}/`}
                   class="flex items-baseline justify-between gap-4 no-underline"
                 >
                   <div class="flex items-center gap-2.5 min-w-0">
@@ -141,7 +141,7 @@ const essays = (await getPublishedEssays()).slice(0, 3);
         <h2 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
           生活随笔 · Essays
         </h2>
-        <a href="/essays" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
+        <a href="/essays/" class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors">
           更多片段 →
         </a>
       </div>
@@ -153,7 +153,7 @@ const essays = (await getPublishedEssays()).slice(0, 3);
             return (
               <li class="sibling-dim-item py-1">
                 <a
-                  href={`/essays/${slug}`}
+                  href={`/essays/${slug}/`}
                   class="flex items-baseline justify-between gap-4 no-underline"
                 >
                   <span class="item-title text-[14.5px] text-[var(--fg)] truncate transition-colors">

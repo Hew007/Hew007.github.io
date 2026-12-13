@@ -11,8 +11,17 @@ import {
 
 function cleanMarkdownForLlm(rawBody: string = '', articleUrl: string): string {
   return rawBody
-    .replace(/^import\s+.+?from\s+['"].+?['"];?\s*$/gm, '')
-    .replace(/<ContextPropagationDemo[^>]*\/>/g, `*(交互组件演示请访问原文：${articleUrl})*`)
+    .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(
+      /<Image\b[^>]*?\balt=(?:["']([^"']*)["']|\{["']([^"']*)["']\})[^>]*?\/>/g,
+      '![$1$2]'
+    )
+    .replace(/<Image\b[^>]*?\/>/g, '')
+    .replace(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/g, '*$1*')
+    .replace(/<br\s*\/?>/gi, ' / ')
+    .replace(/<\/?(?:div|figure|span)\b[^>]*>/g, '')
+    .replace(/<[A-Z][A-Za-z0-9]*\b[^>]*>[\s\S]*?<\/[A-Z][A-Za-z0-9]*>/g, `*(交互组件演示请访问原文：${articleUrl})*`)
+    .replace(/<[A-Z][A-Za-z0-9]*\b[^>]*\/>/g, `*(交互组件演示请访问原文：${articleUrl})*`)
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

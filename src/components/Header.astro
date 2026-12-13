@@ -3,15 +3,19 @@ import { SITE } from '@/config/site';
 
 const pathname = Astro.url.pathname;
 const navItems = [
-  { href: '/posts', label: '文章' },
-  { href: '/notes', label: '笔记' },
-  { href: '/essays', label: '随笔' },
-  { href: '/about', label: '关于' },
+  { href: '/posts/', label: '文章' },
+  { href: '/notes/', label: '笔记' },
+  { href: '/essays/', label: '随笔' },
+  { href: '/about/', label: '关于' },
 ];
 
+const stripTrailing = (p: string) => (p === '/' ? '/' : p.replace(/\/+$/, ''));
+
 function isActive(href: string): boolean {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(href + '/');
+  const current = stripTrailing(pathname);
+  const target = stripTrailing(href);
+  if (target === '/') return current === '/';
+  return current === target || current.startsWith(target + '/');
 }
 ---
 
@@ -50,6 +54,19 @@ function isActive(href: string): boolean {
     }
 
     <span class="h-3.5 w-px bg-[var(--border)]" aria-hidden="true"></span>
+
+    <button
+      type="button"
+      data-open-search
+      title="搜索全站 (Ctrl+K / ⌘K)"
+      aria-label="搜索全站"
+      class="text-[var(--muted)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+    </button>
 
     <a
       href="/rss.xml"

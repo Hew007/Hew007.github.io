@@ -264,12 +264,30 @@ html.dark pre.astro-code {
   margin: 1.75rem auto;
   max-width: 100%;
   height: auto;
+  cursor: zoom-in;
+  transition: opacity 0.18s ease;
+}
+
+.prose-editorial a img {
+  cursor: pointer;
 }
 
 .prose-editorial hr {
   border: 0;
   border-top: 1px solid var(--border);
   margin: 2.25rem 0;
+}
+
+.table-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.5rem 0;
+}
+
+.table-scroll-wrap > table {
+  margin: 0;
+  min-width: 520px;
 }
 
 .prose-editorial table {
@@ -289,4 +307,68 @@ html.dark pre.astro-code {
 .prose-editorial th {
   color: var(--muted);
   font-weight: 500;
+}
+
+/* Native dialog image lightbox */
+dialog.img-lightbox {
+  border: 0;
+  padding: 1rem;
+  margin: auto;
+  max-width: min(94vw, 1280px);
+  max-height: 94vh;
+  background: transparent;
+  color: #FAF9F6;
+  cursor: zoom-out;
+  outline: none;
+}
+
+dialog.img-lightbox::backdrop {
+  background: rgba(17, 17, 16, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+dialog.img-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+dialog.img-lightbox img {
+  max-width: 92vw;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 0.625rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+dialog.img-lightbox .img-lightbox-close {
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(250, 249, 246, 0.25);
+  background: rgba(28, 27, 24, 0.65);
+  color: #FAF9F6;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+dialog.img-lightbox .img-lightbox-caption {
+  font-size: 0.78rem;
+  color: rgba(250, 249, 246, 0.82);
+  text-align: center;
+  max-width: 80vw;
+}
+
+/* Search dialog excerpt highlights */
+#site-search-results mark {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  padding: 0 0.2rem;
+  border-radius: 0.2rem;
 }

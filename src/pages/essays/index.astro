@@ -25,7 +25,7 @@ const essays = await getPublishedEssays();
           const slug = getSlug(essay.id);
           return (
             <li class="sibling-dim-item py-4">
-              <a href={`/essays/${slug}`} class="block space-y-1.5 no-underline">
+              <a href={`/essays/${slug}/`} class="block space-y-1.5 no-underline">
                 <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4">
                   <span class="item-title text-[15.5px] font-medium text-[var(--fg)] transition-colors">
                     {essay.data.title}

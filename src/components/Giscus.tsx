@@ -49,7 +49,11 @@ export default function Giscus() {
   }, [isConfigured, repo, repoId, category, categoryId, mapping, lang]);
 
   return (
-    <section className="mt-14 pt-8 border-t border-[var(--border)] space-y-4" aria-label="评论区">
+    <section
+      className="mt-14 pt-8 border-t border-[var(--border)] space-y-4"
+      aria-label="评论区"
+      data-pagefind-ignore
+    >
       <div className="flex items-center justify-between text-xs text-[var(--muted)]">
         <span className="font-medium">评论 · Giscus</span>
         <span>基于 GitHub Discussions，自动适配明暗主题</span>

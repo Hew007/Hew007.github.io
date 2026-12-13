@@ -36,12 +36,13 @@ const wordCount = getWordCount(note.body);
     { name: note.data.title, href: `/notes/${slug}/` },
   ]}
 >
-  <article class="relative">
+  <article class="relative" data-pagefind-body>
+    <span class="hidden" data-pagefind-meta="section:笔记"></span>
     <TableOfContents headings={headings} />
 
-    <div class="mb-8">
+    <div class="mb-8" data-pagefind-ignore>
       <a
-        href="/notes"
+        href="/notes/"
         class="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
       >
         <span aria-hidden="true">←</span> 返回笔记花园

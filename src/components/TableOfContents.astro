@@ -13,6 +13,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   tocHeadings.length > 0 && (
     <aside
       aria-label="文章目录"
+      data-pagefind-ignore
       class="hidden xl:block fixed top-32 left-[calc(50%+390px)] w-48 text-xs space-y-2.5"
     >
       <div class="uppercase tracking-wider font-medium text-[var(--muted)]">目录</div>
