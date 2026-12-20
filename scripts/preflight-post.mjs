@@ -264,7 +264,61 @@ function checkFile(filePath) {
   return { rel, errors, warnings };
 }
 
-const args = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+function checkSkillBudgets() {
+  const skillRoot = path.join(rootDir, '.agents', 'skills', 'blog-publish-workflow');
+  const lineBudgets = [
+    { rel: 'SKILL.md', max: 120 },
+    { rel: path.join('references', 'editorial-style.md'), max: 80 },
+    { rel: path.join('references', 'distribution-templates.md'), max: 80 },
+  ];
+  const evolutionRel = path.join('references', 'evolution-log.md');
+  const maxEvolutionRows = 15;
+
+  let failed = false;
+  console.log('\nSkill 篇幅预算检查:');
+
+  for (const item of lineBudgets) {
+    const abs = path.join(skillRoot, item.rel);
+    const displayRel = item.rel.replace(/\\/g, '/');
+    if (!fs.existsSync(abs)) {
+      console.log(`  ❌ [缺失] ${displayRel}`);
+      failed = true;
+      continue;
+    }
+    const raw = fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n');
+    const lines = raw.endsWith('\n') ? raw.slice(0, -1).split('\n').length : raw.split('\n').length;
+    const ok = lines <= item.max;
+    if (!ok) failed = true;
+    console.log(`  ${ok ? '✅' : '❌'} ${displayRel}: ${lines} / ${item.max} 行`);
+  }
+
+  const evolutionAbs = path.join(skillRoot, evolutionRel);
+  const evolutionDisplay = evolutionRel.replace(/\\/g, '/');
+  if (!fs.existsSync(evolutionAbs)) {
+    console.log(`  ❌ [缺失] ${evolutionDisplay}`);
+    failed = true;
+  } else {
+    const raw = fs.readFileSync(evolutionAbs, 'utf8').replace(/\r\n/g, '\n');
+    const tableLines = raw.split('\n').filter((line) => /^\s*\|.*\|\s*$/.test(line));
+    const dataRows = tableLines.filter((line, idx) => {
+      if (idx === 0) return false; // header row
+      if (/^\s*\|\s*[:\-\s|]+\|\s*$/.test(line)) return false; // separator row
+      return true;
+    });
+    const ok = dataRows.length <= maxEvolutionRows;
+    if (!ok) failed = true;
+    console.log(`  ${ok ? '✅' : '❌'} ${evolutionDisplay}: ${dataRows.length} / ${maxEvolutionRows} 条观察记录`);
+  }
+
+  process.exit(failed ? 1 : 0);
+}
+
+const rawArgs = process.argv.slice(2);
+if (rawArgs.includes('--check-skill')) {
+  checkSkillBudgets();
+}
+
+const args = rawArgs.filter((a) => !a.startsWith('-'));
 let targets = [];
 
 if (args.length > 0) {
