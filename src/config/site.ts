@@ -28,4 +28,11 @@ export const SITE = {
     umamiWebsiteId: '1962e23a-1a3a-43c7-abec-d4319786665c',
     umamiDomains: 'hew007.github.io',
   },
+  verification: {
+    google: 'SGxwK7qzq9tPp8yP8mZd1mt7gZyGDpxWliPvJqDbk6E',
+    bing: '',
+  },
+  indexing: {
+    indexNowKey: '367bb58d26bf1ed570da32045ed2092f',
+  },
 } as const;

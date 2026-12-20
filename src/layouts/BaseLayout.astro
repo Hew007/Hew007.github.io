@@ -124,6 +124,12 @@ const jsonLdString = JSON.stringify({
     <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    {SITE.verification.google && (
+      <meta name="google-site-verification" content={SITE.verification.google} />
+    )}
+    {SITE.verification.bing && (
+      <meta name="msvalidate.01" content={SITE.verification.bing} />
+    )}
     <link rel="canonical" href={canonicalURL.toString()} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />

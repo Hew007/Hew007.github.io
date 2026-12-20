@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "new": "node scripts/new-content.mjs",
+    "preflight": "node scripts/preflight-post.mjs",
+    "indexnow": "node scripts/ping-indexnow.mjs",
     "backfill-qiniu": "node scripts/backfill-qiniu.mjs",
     "pull-qiniu": "node scripts/pull-qiniu.mjs"
   },
