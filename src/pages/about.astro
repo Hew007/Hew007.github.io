@@ -23,30 +23,200 @@ import { SITE } from '@/config/site';
       <p>
         之前的博客断断续续写过几年，中间因为工作忙加上旧主题维护繁琐搁置了一段时间。这次重新拾起来，删掉了冗余组件，只保留自己真正愿意打开、愿意写字的模样：克制的留白、顺眼的排版，以及藏在细节里的一点前端手艺。
       </p>
+    </div>
 
-      <h2>做过的一些东西</h2>
+    <section class="space-y-6" aria-labelledby="projects-heading">
+      <h2 id="projects-heading" class="font-serif-editorial text-[1.35rem] font-semibold leading-[1.4] text-[var(--fg)]">
+        做过的一些东西
+      </h2>
+
+      <!-- Shipped Sites -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
+          已上线站点 · Shipped
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="group flex flex-col justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)]/55 p-4 transition-colors duration-200 hover:border-[var(--accent)]/50">
+            <div class="space-y-2">
+              <div class="flex items-baseline justify-between gap-2">
+                <a
+                  href="https://toolkitfree.net/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-serif-editorial text-base font-semibold text-[var(--fg)] hover:text-[var(--accent)] transition-colors no-underline"
+                >
+                  ToolkitFree <span class="text-xs font-sans-body text-[var(--muted)] group-hover:text-[var(--accent)] transition-colors">↗</span>
+                </a>
+                <span class="text-[11px] font-mono-code text-[var(--muted)] shrink-0">toolkitfree.net</span>
+              </div>
+              <p class="text-[13.5px] leading-[1.7] text-[var(--muted)]">
+                免费在线图片、PDF 与视频工具，支持抠图、转换与压缩，文件全程浏览器本地处理。
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-[var(--border)]/70 text-xs">
+              <a
+                href="https://toolkitfree.net/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--fg)] hover:text-[var(--accent)] transition-colors no-underline"
+              >
+                访问站点 ↗
+              </a>
+              <a
+                href="/essays/chatgpt-made-my-image-tool-free/"
+                class="text-[var(--muted)] hover:text-[var(--accent)] transition-colors no-underline"
+              >
+                幕后随笔 →
+              </a>
+            </div>
+          </div>
+
+          <div class="group flex flex-col justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)]/55 p-4 transition-colors duration-200 hover:border-[var(--accent)]/50">
+            <div class="space-y-2">
+              <div class="flex items-baseline justify-between gap-2">
+                <a
+                  href="https://shi.guoxueji.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-serif-editorial text-base font-semibold text-[var(--fg)] hover:text-[var(--accent)] transition-colors no-underline"
+                >
+                  诗之境 <span class="text-xs font-sans-body text-[var(--muted)] group-hover:text-[var(--accent)] transition-colors">↗</span>
+                </a>
+                <span class="text-[11px] font-mono-code text-[var(--muted)] shrink-0">shi.guoxueji.org</span>
+              </div>
+              <p class="text-[13.5px] leading-[1.7] text-[var(--muted)]">
+                一诗一境的古典诗词交互站，用代码把经典古诗做成随滚动展开的动态画面与配乐吟诵。
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-[var(--border)]/70 text-xs">
+              <a
+                href="https://shi.guoxueji.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[var(--fg)] hover:text-[var(--accent)] transition-colors no-underline"
+              >
+                访问站点 ↗
+              </a>
+              <a
+                href="/posts/poetry-world-with-claude/"
+                class="text-[var(--muted)] hover:text-[var(--accent)] transition-colors no-underline"
+              >
+                制作过程 →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open Source & AI Lab -->
+      <div class="space-y-3 pt-1">
+        <h3 class="text-xs font-medium tracking-wider uppercase text-[var(--muted)]">
+          开源与 AI 实验 · Open Source
+        </h3>
+        <ul class="sibling-dim-list divide-y divide-[var(--border)] border-t border-[var(--border)]">
+          <li class="sibling-dim-item py-3 space-y-1">
+            <div class="flex items-baseline justify-between gap-3">
+              <a
+                href="https://github.com/Hew007/chrome-debug-mcp"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="item-title font-mono-code text-[14px] font-medium text-[var(--fg)] transition-colors no-underline"
+              >
+                chrome-debug-mcp <span class="text-xs font-sans-body text-[var(--muted)]">↗</span>
+              </a>
+              <span class="text-xs text-[var(--muted)] shrink-0">MCP</span>
+            </div>
+            <p class="text-[13.5px] leading-[1.7] text-[var(--muted)]">
+              让 Claude Code / Cursor 直接连接运行中的 Chrome 标签页，读取控制台错误并自行验证修复的 MCP 服务。
+            </p>
+          </li>
+
+          <li class="sibling-dim-item py-3 space-y-1">
+            <div class="flex items-baseline justify-between gap-3">
+              <a
+                href="https://github.com/Hew007/product-blueprint-skill"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="item-title font-mono-code text-[14px] font-medium text-[var(--fg)] transition-colors no-underline"
+              >
+                product-blueprint-skill <span class="text-xs font-sans-body text-[var(--muted)]">↗</span>
+              </a>
+              <a
+                href="/posts/ai-product-blueprint-14-steps/"
+                class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors shrink-0 no-underline"
+              >
+                相关文章 →
+              </a>
+            </div>
+            <p class="text-[13.5px] leading-[1.7] text-[var(--muted)]">
+              按 14 步把原始产品想法梳理成经过竞品与平台限制核查 PRD 的 Agent Skill。
+            </p>
+          </li>
+
+          <li class="sibling-dim-item py-3 space-y-1">
+            <div class="flex items-baseline justify-between gap-3">
+              <a
+                href="https://github.com/Hew007/agent-dreaming-demo"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="item-title font-mono-code text-[14px] font-medium text-[var(--fg)] transition-colors no-underline"
+              >
+                agent-dreaming-demo <span class="text-xs font-sans-body text-[var(--muted)]">↗</span>
+              </a>
+              <a
+                href="/posts/agent-dreaming-memory-typescript/"
+                class="text-xs text-[var(--muted)] hover:text-[var(--accent)] transition-colors shrink-0 no-underline"
+              >
+                相关文章 →
+              </a>
+            </div>
+            <p class="text-[13.5px] leading-[1.7] text-[var(--muted)]">
+              用 TypeScript 演示 Agent 分层记忆与离线「做梦」整理，纯文件保存、零向量库依赖。
+            </p>
+          </li>
+
+          <li class="sibling-dim-item py-3 space-y-1">
+            <div class="flex items-baseline justify-between gap-3">
+              <a
+                href="https://github.com/Hew007/woof-browser-bench"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="item-title font-mono-code text-[14px] font-medium text-[var(--fg)] transition-colors no-underline"
+              >
+                woof-browser-bench <span class="text-xs font-sans-body text-[var(--muted)]">↗</span>
+              </a>
+              <span class="text-xs text-[var(--muted)] shrink-0">WebGPU / WASM</span>
+            </div>
+            <p class="text-[13.5px] leading-[1.7] text-[var(--muted)]">
+              30–40 MB 端侧 TTS 模型在浏览器离线运行的实测对比：WebGPU 与 Pyodide/WASM 运行时。
+            </p>
+          </li>
+
+          <li class="sibling-dim-item py-3 space-y-1">
+            <div class="flex items-baseline justify-between gap-3">
+              <a
+                href="https://github.com/Hew007/glim"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="item-title font-mono-code text-[14px] font-medium text-[var(--fg)] transition-colors no-underline"
+              >
+                glim <span class="text-xs font-sans-body text-[var(--muted)]">↗</span>
+              </a>
+              <span class="text-xs text-[var(--muted)] shrink-0">Windows</span>
+            </div>
+            <p class="text-[13.5px] leading-[1.7] text-[var(--muted)]">
+              按一下，看一眼，走。Windows 上的极简划词翻译与查词工具。
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="prose-editorial">
+      <h2 class="!mt-0">这里会放些什么</h2>
       <ul>
         <li>
-          <a href="https://github.com/hew007/glim" target="_blank" rel="noopener noreferrer">glim ↗</a>：按一下，看一眼，走。Windows 上的极简划词翻译与查词工具。
-        </li>
-        <li>
-          <a href="https://github.com/hew007/chrome-debug-mcp" target="_blank" rel="noopener noreferrer">chrome-debug-mcp ↗</a>：让 AI Agent 直接连接运行中的 Chrome 浏览器、实时读取控制台日志的 MCP 服务。
-        </li>
-        <li>
-          <a href="https://github.com/hew007/product-blueprint-skill" target="_blank" rel="noopener noreferrer">product-blueprint-skill ↗</a>：把原始产品想法梳理成经过事实校验 PRD 的 Agent Skill。
-        </li>
-        <li>
-          <a href="https://github.com/hew007/woof-browser-bench" target="_blank" rel="noopener noreferrer">woof-browser-bench ↗</a>：浏览器端 TTS 实测对比：WebGPU 与 Pyodide/WASM 运行时。
-        </li>
-        <li>
-          <a href="https://github.com/hew007/clash-verge-split-routing" target="_blank" rel="noopener noreferrer">clash-verge-split-routing ↗</a>：Clash Verge Rev 多订阅域名分流 Skill。
-        </li>
-      </ul>
-
-      <h2>这里会放些什么</h2>
-      <ul>
-        <li>
-          <strong>文章（Posts）</strong>：相对完整的 Web / 大前端原理拆解、工程实践与教程分享，以及 AI 工具和模型的实用探索与简单评测。遇到适合直观展示的概念，会在 MDX 里顺手做个小交互。
+          <strong>文章（Posts）</strong>：相对完整的 Web / 大前端原理拆解、工程实践与独立开发复盘，以及 AI 工具和模型的实用探索与简单评测。遇到适合直观展示的概念，会在 MDX 里顺手做个小交互。
         </li>
         <li>
           <strong>笔记（Digital Garden）</strong>：平时的踩坑备忘、API 片段与学习笔记。不追求一次性写完美，用「刚记下 / 完善中 / 已沉淀」标记状态，想到就继续修订。
