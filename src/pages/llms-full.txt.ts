@@ -37,7 +37,8 @@ export const GET: APIRoute = async () => {
     `# ${SITE.title} · ${SITE.brandEn} — 全站文章正文汇总`,
     '',
     `> ${SITE.description}`,
-    `> 作者：${SITE.author}（知乎「${SITE.zhihuName}」：${SITE.zhihu} ｜ X：${SITE.x} ｜ GitHub：${SITE.github} ｜ 微信公众号：${SITE.wechatName}）`,
+    // `> 作者：${SITE.author}（知乎「${SITE.zhihuName}」：${SITE.zhihu} ｜ X：${SITE.x} ｜ GitHub：${SITE.github} ｜ 微信公众号：${SITE.wechatName}）`,
+    `> 作者：${SITE.author}（X：${SITE.x} ｜ GitHub：${SITE.github} ｜ 邮箱：${SITE.email}）`,
     `> 索引页：${SITE.url}/llms.txt`,
     '',
   ];

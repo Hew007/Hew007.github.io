@@ -4,7 +4,7 @@ export const SITE = {
   brandEn: 'ruofeng.',
   motto: '人生何不是修行',
   author: '若风',
-  authorAlternateNames: ['萧若风', 'ruofeng', 'Hew007', '灰度以北'],
+  authorAlternateNames: ['ruofeng', 'Hew007'], // '萧若风', '灰度以北'
   jobTitle: 'Web 开发者（AI + 大前端）',
   description: '若风的个人博客与数字花园（AI + 大前端研发）：沉淀 Web 原理、AI 编程工具实操、踩坑笔记与生活随笔。',
   url: 'https://hew007.github.io',
@@ -14,7 +14,7 @@ export const SITE = {
   zhihu: 'https://www.zhihu.com/people/heweb',
   zhihuName: '萧若风',
   wechatName: '灰度以北',
-  email: '',
+  email: 'xiaorf.99@gmail.com',
   giscus: {
     repo: 'Hew007/Hew007.github.io',
     repoId: 'R_kgDOJTDonw',
